@@ -11,7 +11,7 @@ $(EX) : $(OBJ)
 test.o : test.cpp
 	$(CC) -c test.cpp -o test.o
 
-hashtable.o : hashtable.cpp
+hashtable.o : hashtable.cpp hashtable.h
 	$(CC) -c hashtable.cpp -o hashtable.o
 
 clean:
