@@ -33,7 +33,6 @@ int main(void){
 
 vector<int> readInput(){
     string filename="input.dat";
-    vector<int> data; // Vector to store the integers
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
     if (!file) {
         cerr << "Failed to open the file: " << filename << endl;
