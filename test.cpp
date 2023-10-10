@@ -33,43 +33,37 @@ int main(void){
 void readInput(){
     string filename="input.dat";
     vector<int> data; // Vector to store the integers
-    ifstream file(filename, ios::binary); // Open the file in binary mode
-
-    if (!file.is_open()) {
+    FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
+    if (!file) {
         cerr << "Failed to open the file: " << filename << endl;
-        exit(-1);
+        exit(-1); // Return an empty vector if the file can't be opened
     }
 
-    vector<int> bytes(784);
+    vector<int> bytes;
+    unsigned char line[4];
     int i=0,j=0;
-    while (!file.eof()) {
-        unsigned char byte;
+    bool t=true;
+    
+    while (!feof(file)) {
+        //read 4 bytes
+        int x=fread(&line, sizeof(unsigned char), 4, file);
+        if (x<4) break;//eof or error
+        
+        i+=4;
 
-        file >> byte;
-
-        if (file.fail()) {
-            cerr << "Failed to open the file: " << filename << endl;
-            exit(-1);
-        }
-
-        if (i>=18 && (i-18)%4==0) {
-            //cout << i << "byte:" << int(byte)<< endl;
-            bytes.push_back(int(byte));
-            j++;
+        //have read first 4 lines (not data)
+        if (i>16 && t) {
+            bytes.push_back(int((unsigned char)line[2]));//convert 3rd byte of line to int 0-255
+            j++;//for counting bytes per image
             if(j==784) {
-                j=0;
-                break;
+                j=0;//reset and move to other image
+                t=false;//testing
             }
         }
-        // Read an integer (4 bytes) from the file and append it to the vector
-        i++;
     }
-
-    for (i=0;i<bytes.size();i++) {
+    for (i=0;i<bytes.size();i++) {//test print
         cout << bytes.at(i) << ",";
         if ((i+1)%28==0) cout << endl;
     }
-
-    file.close();
-
+    fclose(file);
 }
