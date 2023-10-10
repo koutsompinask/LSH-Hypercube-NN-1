@@ -35,10 +35,10 @@ HashTable::~HashTable(){
 
 void HashTable::print(){
     for (int i=0 ; i < TABLESIZE ; i++){
-        cout << "bucket " << i << ": ";
-        for (int j=0 ; j < table[i].size() ; j++){
-            table[i][j].print();
-        }
+        cout << "bucket " << i << ": (" << table[i].size() << "points) ";
+        // for (int j=0 ; j < table[i].size() ; j++){
+        //     table[i][j].print();
+        // }
         cout << "\n";
     }
 }
