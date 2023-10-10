@@ -5,7 +5,7 @@
 #include <vector>
 #include <random>
 #define TABLESIZE 3
-#define DIM 3
+#define DIM 784
 #define K_DIM 3
 #define WIN 4
 #define M_NUM 0xFFFFFFFA
@@ -14,10 +14,16 @@ using namespace std;
 class HTObject{
     private:
         const int id;
-        const vector<double> p;
+        const vector<int> p;
     public:
-        HTObject(int id,vector<double> p):id(id),p(p){};
-        void print(){cout << "{id :" << id <<", p :" << p[0] << p[1] << p[2] <<"} ";}
+        HTObject(int id,vector<int> p):id(id),p(p){};
+        void print(){
+            cout << " id : " << id << endl;
+            for (int i=0;i<p.size();i++) {
+                cout << p.at(i) << ",";
+                if ((i+1)%28==0) cout << endl;
+            }
+        }
 };
 
 class HashTable{
@@ -27,12 +33,11 @@ class HashTable{
         vector<vector<double>> v_vects;
         vector<int> rs;
         double t;
-        int hash(int x){ return (x) % TABLESIZE ;};
-        int g(vector<double> p);
+        int g(vector<int> p);
     public:
         HashTable();
         ~HashTable();
-        void place(vector<double> p);
+        void place(vector<int> p);
         void print();
 };
 

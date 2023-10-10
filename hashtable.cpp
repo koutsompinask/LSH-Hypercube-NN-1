@@ -43,7 +43,7 @@ void HashTable::print(){
     }
 }
 
-int HashTable::g(vector<double> p){
+int HashTable::g(vector<int> p){
     int g=0;
     vector<int> h(K_DIM);
     for (int i=0;i<K_DIM;i++){ //for K h functions
@@ -59,9 +59,9 @@ int HashTable::g(vector<double> p){
     return g;
 }
 
-void HashTable::place(vector<double> p){
+void HashTable::place(vector<int> p){
     int id=this->g(p) % M_NUM;
-    vector<double> p_place = p;
+    vector<int> p_place = p;
     HTObject ht(id,p_place);
     this->table[abs(id) % TABLESIZE].push_back(ht);
 }

@@ -5,7 +5,7 @@
 using namespace std;
 #include "hashtable.h"
 
-void readInput();
+vector<int> readInput();
 
 int main(void){
     HashTable *ht[L];
@@ -13,24 +13,25 @@ int main(void){
         ht[i] = new HashTable();
     }
 
-    for (int i = 0 ; i < L ; i++) {
-        for (int j =0 ; j< 10 ; j++){
-            vector<double> p = {j+0.0,j+1.0,j+2.0};
-            ht[i]->place(p);
-        }
-    }
+    // for (int i = 0 ; i < L ; i++) {
+    //     for (int j =0 ; j< 10 ; j++){
+    //         vector<double> p = {j+0.0,j+1.0,j+2.0};
+    //         ht[i]->place(p);
+    //     }
+    // }
+    ht[0]->place(readInput());
+
     for (int i=0; i < L ; i++) {
         cout << "HASHTABLE " << i << endl;
         ht[i]->print();
         delete(ht[i]);
     }
     
-    readInput();
 
     return 0;
 }
 
-void readInput(){
+vector<int> readInput(){
     string filename="input.dat";
     vector<int> data; // Vector to store the integers
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
@@ -40,22 +41,21 @@ void readInput(){
     }
 
     vector<int> bytes;
-    unsigned char line[4];
+    unsigned char byte;
     int i=0,j=0;
     bool t=true;
-    
     while (!feof(file)) {
-        //read 4 bytes
-        int x=fread(&line, sizeof(unsigned char), 4, file);
-        if (x<4) break;//eof or error
-        
-        i+=4;
-
-        //have read first 4 lines (not data)
-        if (i>16 && t) {
-            bytes.push_back(int((unsigned char)line[2]));//convert 3rd byte of line to int 0-255
+        //read byte
+        if(fread(&byte, sizeof(unsigned char), 1, file)<0){
+            cerr << "error in reading byte" << endl;
+            exit(-1);
+        }
+        i++;
+        //have read first 16 bytes (not data)
+        if (i>=16 && t) {
+            bytes.push_back(int(byte));//convert byte to int 0-255
             j++;//for counting bytes per image
-            if(j==784) {
+            if(j==DIM) {
                 j=0;//reset and move to other image
                 t=false;//testing
             }
@@ -66,4 +66,5 @@ void readInput(){
         if ((i+1)%28==0) cout << endl;
     }
     fclose(file);
+    return bytes;
 }
