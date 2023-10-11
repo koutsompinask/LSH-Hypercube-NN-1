@@ -51,12 +51,13 @@ vector<int> readInput(){
         }
         i++;
         //have read first 16 bytes (not data)
-        if (i>=16 && t) {
+        if (i>16) {
             bytes.push_back(int(byte));//convert byte to int 0-255
             j++;//for counting bytes per image
             if(j==DIM) {
+                i=0;
                 j=0;//reset and move to other image
-                t=false;//testing
+                // t=false;//testing
             }
         }
     }
