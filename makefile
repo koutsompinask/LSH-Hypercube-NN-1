@@ -1,6 +1,6 @@
 CC = g++
-SRC = test.cpp hashtable.cpp helper.cpp priorityqueue.cpp
-OBJ = test.o hashtable.o helper.o priorityqueue.o
+SRC = test.cpp hashtable.cpp helper.cpp 
+OBJ = test.o hashtable.o helper.o 
 EX = main
 
 all : $(EX)
