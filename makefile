@@ -17,8 +17,6 @@ hashtable.o : hashtable.cpp hashtable.h
 helper.o : helper.cpp helper.h
 	$(CC) -c helper.cpp -o helper.o
 
-priorityqueue.o : priorityqueue.cpp priorityqueue.h
-	$(CC) -c priorityqueue.cpp -o priorityqueue.o
 
 clean:
 	rm -rf $(OBJ) $(EX)

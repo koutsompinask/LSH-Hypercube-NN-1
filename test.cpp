@@ -5,7 +5,7 @@
 using namespace std;
 #include "helper.h"
 #include "hashtable.h"
-#include "priorityqueue.h"
+#include "pqobject.h"
 
 int main(void){
     HashTable *ht[L];
@@ -29,11 +29,12 @@ int main(void){
         ht[i]->g(query);
     }
 
-    // for (int i=0; i < L ; i++) {
-    //     cout << "HASHTABLE " << i << endl;
-    //     ht[i]->print();
-    //     delete(ht[i]);
-    // }
+    for (int i=0; i < L ; i++) {
+        cout << "HASHTABLE " << i << endl;
+        ht[i]->print();
+        delete(ht[i]);
+    }
+
 
     return 0;
 }
