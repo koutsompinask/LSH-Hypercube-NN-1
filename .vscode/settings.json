@@ -2,6 +2,7 @@
     "files.associations": {
         "iostream": "cpp",
         "cstddef": "cpp",
-        "iosfwd": "cpp"
+        "iosfwd": "cpp",
+        "ostream": "cpp"
     }
 }

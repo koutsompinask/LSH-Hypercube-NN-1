@@ -4,7 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <random>
-#define TABLESIZE 3
+#define TABLESIZE 10
 #define DIM 784
 #define K_DIM 3
 #define WIN 4

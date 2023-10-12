@@ -1,7 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <fstream>
-#define L 3
+#define L 4
 using namespace std;
 #include "helper.h"
 #include "hashtable.h"
@@ -11,19 +11,8 @@ int main(void){
     for (int i=0; i < L ; i++){
         ht[i] = new HashTable();
     }
-
-    // for (int i = 0 ; i < L ; i++) {
-    //     for (int j =0 ; j< 10 ; j++){
-    //         vector<double> p = {j+0.0,j+1.0,j+2.0};
-    //         ht[i]->place(p);
-    //     }
-    // }
-    vector<vector<int>> photos=readInput();
-
-    for (int i=0;i<photos[2].size();i++) {//test print
-        cout << photos[2].at(i) << ",";
-        if ((i+1)%28==0) cout << endl;
-    }    
+    vector<vector<int>> photos=readInput();  
+    vector<int> query = readQuery("query.dat",1); 
 
     cout << "read" << photos.size() << endl;
 
@@ -32,6 +21,8 @@ int main(void){
             ht[j]->place(photos.at(i));
         }
     }
+
+    printImage(query);
 
     for (int i=0; i < L ; i++) {
         cout << "HASHTABLE " << i << endl;

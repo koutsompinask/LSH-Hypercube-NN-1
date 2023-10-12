@@ -46,3 +46,48 @@ vector<vector<int>> readInput(){
     fclose(file);
     return bytes;
 }
+
+vector<int> readQuery(string filename,int index){
+    FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
+    if (!file) {
+        cerr << "Failed to open the file: " << filename << endl;
+        exit(-1); // Return an empty vector if the file can't be opened
+    }
+    unsigned char byte[DIM];
+    bool clear=true;
+    int x=fread(&byte, sizeof(unsigned char), 16, file);//read first 16 bytes , not data
+    if (x<16) exit(-1);//error
+    int i=0;
+    while (i<index && !feof(file)) {
+        //read photo
+        x=fread(&byte, sizeof(unsigned char), DIM, file);
+        if(x<0){
+            cerr << "error in reading byte" << endl;
+            exit(-1);
+        }
+        else if (x<DIM) break;
+        i++;
+    }
+    //read first i photos
+    x=fread(&byte, sizeof(unsigned char), DIM, file);
+    if(x<0){
+        cerr << "error in reading byte" << endl;
+        exit(-1);
+    }
+    else if (x<DIM) exit(-1);
+
+    vector<int> v;
+    for (int k=0;k<DIM;k++){
+        v.push_back(int(byte[k]));
+    }
+    fclose(file);
+    return v;
+}
+
+void printImage(vector<int> query){
+    for (int i=0; i<DIM ;i++){
+        if (query[i]==0) cout << " ";
+        else cout << "0" ;
+        if ((i+1)%28==0) cout <<endl;
+    }
+}
