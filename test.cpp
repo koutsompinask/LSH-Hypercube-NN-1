@@ -3,9 +3,8 @@
 #include <fstream>
 #define L 3
 using namespace std;
+#include "helper.h"
 #include "hashtable.h"
-
-vector<int> readInput();
 
 int main(void){
     HashTable *ht[L];
@@ -19,52 +18,26 @@ int main(void){
     //         ht[i]->place(p);
     //     }
     // }
-    ht[0]->place(readInput());
+    vector<vector<int>> photos=readInput();
+
+    for (int i=0;i<photos[2].size();i++) {//test print
+        cout << photos[2].at(i) << ",";
+        if ((i+1)%28==0) cout << endl;
+    }    
+
+    cout << "read" << photos.size() << endl;
+
+    for (int i=0;i<photos.size();i++){
+        for (int j=0; j<L ;j++ ){
+            ht[j]->place(photos.at(i));
+        }
+    }
 
     for (int i=0; i < L ; i++) {
         cout << "HASHTABLE " << i << endl;
         ht[i]->print();
         delete(ht[i]);
     }
-    
 
     return 0;
-}
-
-vector<int> readInput(){
-    string filename="input.dat";
-    FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
-    if (!file) {
-        cerr << "Failed to open the file: " << filename << endl;
-        exit(-1); // Return an empty vector if the file can't be opened
-    }
-
-    vector<int> bytes;
-    unsigned char byte;
-    int i=0,j=0;
-    bool t=true;
-    while (!feof(file)) {
-        //read byte
-        if(fread(&byte, sizeof(unsigned char), 1, file)<0){
-            cerr << "error in reading byte" << endl;
-            exit(-1);
-        }
-        i++;
-        //have read first 16 bytes (not data)
-        if (i>16) {
-            bytes.push_back(int(byte));//convert byte to int 0-255
-            j++;//for counting bytes per image
-            if(j==DIM) {
-                i=0;
-                j=0;//reset and move to other image
-                // t=false;//testing
-            }
-        }
-    }
-    for (i=0;i<bytes.size();i++) {//test print
-        cout << bytes.at(i) << ",";
-        if ((i+1)%28==0) cout << endl;
-    }
-    fclose(file);
-    return bytes;
 }

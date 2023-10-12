@@ -1,6 +1,6 @@
 CC = g++
-SRC = test.cpp hashtable.cpp
-OBJ = test.o hashtable.o
+SRC = test.cpp hashtable.cpp helper.cpp
+OBJ = test.o hashtable.o helper.o
 EX = main
 
 all : $(EX)
@@ -8,11 +8,14 @@ all : $(EX)
 $(EX) : $(OBJ)
 	$(CC) $^ -o $@
 
-test.o : test.cpp
+test.o : test.cpp hashtable.o helper.o
 	$(CC) -c test.cpp -o test.o
 
 hashtable.o : hashtable.cpp hashtable.h
 	$(CC) -c hashtable.cpp -o hashtable.o
+
+helper.o : helper.cpp helper.h
+	$(CC) -c helper.cpp -o helper.o
 
 clean:
 	rm -rf $(OBJ) $(EX)
