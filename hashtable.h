@@ -33,8 +33,8 @@ class HashTable{
         vector<vector<double>> v_vects;
         vector<int> rs;
         double t;
-        int g(vector<int> p);
     public:
+        int g(vector<int> p);
         HashTable();
         ~HashTable();
         void place(vector<int> p);
