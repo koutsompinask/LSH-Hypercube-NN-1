@@ -4,7 +4,7 @@
 #include <queue>
 #include <unordered_set>
 #define L 5
-#define K_N 10
+#define K_N 1
 using namespace std;
 #include "helper.h"
 #include "hashtable.h"
@@ -16,7 +16,7 @@ int main(void){
         ht[i] = new HashTable();
     }
     vector<vector<int>> photos=readInput();  
-    vector<int> query = readQuery("query.dat",2); 
+    vector<int> query = readQuery("query.dat",0); 
 
     for (int i=0;i<photos.size();i++){
         for (int j=0; j<L ;j++ ){
@@ -40,10 +40,11 @@ int main(void){
         }
     }
 
+    printImage(query);
     int i =0;
     while (!pq.empty() && i< K_N ){
         PQObject pqo = pq.top();
-        //printImage(pqo.getVector());
+        printImage(pqo.getVector());
         cout << i <<" distance " << pqo.getDistance() << " index " << pqo.getIndex() << endl;
         pq.pop();
         i++;
