@@ -3,7 +3,7 @@
 #include <vector>
 using namespace std;
 
-double dist(vector<double> p,vector<double> q);
+double dist(vector<int> p,vector<int> q);
 vector<vector<int>> readInput();
 vector<int> readQuery(string filename,int index);
 void printImage(vector<int> image);

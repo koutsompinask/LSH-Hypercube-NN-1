@@ -4,11 +4,11 @@
 #define DIM 784
 using namespace std;
 
-double dist(vector<double> p,vector<double> q){
+double dist(vector<int> p,vector<int> q){
     if(p.size() != q.size()) return -1;
     double dist=0.0;
     for (int i=0;i<p.size();i++){
-        dist+=pow((p.at(i)-q.at(i)),double(2.0));
+        dist+=pow((p.at(i)-q.at(i)),2.0);
     }
     return pow(dist,0.5);
 }

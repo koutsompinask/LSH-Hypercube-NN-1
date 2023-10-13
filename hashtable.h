@@ -4,19 +4,20 @@
 #include <iostream>
 #include <vector>
 #include <random>
-#define TABLESIZE 10
 #define DIM 784
-#define K_DIM 3
-#define WIN 4
-#define M_NUM 0xFFFFFFFA
+#define TABLESIZE 98
+#define K_DIM 4
+#define WIN 5
+#define M_NUM 0xFFFA
 using namespace std;
 
 class HTObject{
     private:
-        const int id;
-        const vector<int> p;
     public:
-        HTObject(int id,vector<int> p):id(id),p(p){};
+        const uint index;
+        const uint id;
+        const vector<int> p;
+        HTObject(int id,vector<int> p,uint index):id(id),p(p),index(index){};
         void print(){
             cout << " id : " << id << endl;
             for (int i=0;i<p.size();i++) {
@@ -28,16 +29,17 @@ class HTObject{
 
 class HashTable{
     private:
-        static bool seeded;
         vector<vector<HTObject>> table;
         vector<vector<double>> v_vects;
-        vector<int> rs;
-        double t;
+        vector<uint> rs;
+        vector<double> ts;
+        uint g(vector<int> p);
     public:
-        int g(vector<int> p);
+        int hash(vector<int> p){return g(p)%TABLESIZE;};
+        vector<HTObject> getBucket(vector<int> p){return table.at(hash(p));};
+        uint id(vector<int> p){return g(p)%M_NUM;};
         HashTable();
-        ~HashTable();
-        void place(vector<int> p);
+        void place(vector<int> p,int index);
         void print();
 };
 

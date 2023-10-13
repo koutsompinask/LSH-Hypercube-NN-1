@@ -10,11 +10,13 @@ using namespace std;
 class PQObject{
     private:
         double distance;
+        int index;
         vector<int> p;
     public:
-        PQObject(double distance, vector<int> p):distance(distance), p(p){};
-        vector<int> getVector(){return this->p;};
-        double getDistance(){return this->distance;};
+        PQObject(double distance, vector<int> p,int index):distance(distance), p(p), index(index){};
+        vector<int> getVector(){return p;};
+        double getDistance(){return distance;};
+        int getIndex(){return index;};
         bool operator<(const PQObject& point) const{
             return distance > point.distance;
         }
