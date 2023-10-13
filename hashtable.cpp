@@ -13,7 +13,7 @@ HashTable::HashTable() : v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM)
         rs[i]=r_dist(generator); //generate r per h function
         ts[i]=double(t_dist(generator)/10.0); //generate t per h function 
         for (int j = 0 ; j < DIM ; j++){
-            v_vects[i][j] = dist(generator); //create K vectors v (dimension d) for each h function as a K*D array
+            v_vects[i][j] = abs(dist(generator)); //create K vectors v (dimension d) for each h function as a K*D array
         }
     }
 }

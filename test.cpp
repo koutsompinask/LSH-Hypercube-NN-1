@@ -55,17 +55,17 @@ int main(void){
     //     ht[i]->getBucket(query);
     // }
 
-    // double mindist=100000;
-    // int mini;
-    // for (int i=0;i<photos.size();i++){
-    //     double d=dist(query,photos.at(i));
-    //     if (d<mindist){
-    //         mindist=d;
-    //         mini=i;
-    //     }
-    // }
+    double mindist=100000;
+    int mini;
+    for (int i=0;i<photos.size();i++){
+        double d=dist(query,photos.at(i));
+        if (d<mindist){
+            mindist=d;
+            mini=i;
+        }
+    }
 
-    // cout << "min i" << mini << " mindist " << mindist << endl;
+    cout << "min i" << mini << " mindist " << mindist << endl;
     // for (int i=0 ; i < L ; i++){
     //     cout << "hash : " << ht[i]->hash(query) << " " << ht[i]->hash(photos.at(i))<< endl;
     // }
