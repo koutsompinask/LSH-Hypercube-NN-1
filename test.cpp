@@ -16,7 +16,7 @@ int main(void){
         ht[i] = new HashTable();
     }
     vector<vector<int>> photos=readInput();  
-    vector<int> query = readQuery("query.dat",0); 
+    vector<int> query = readQuery("query.dat",2); 
 
     for (int i=0;i<photos.size();i++){
         for (int j=0; j<L ;j++ ){
@@ -29,7 +29,6 @@ int main(void){
 
     for(int i=0;i<L;i++){
         vector<HTObject> bucket = ht[i]->getBucket(query);
-        cout << bucket.size() << endl;
         uint id = ht[i]->id(query);
         for (int j=0;j<bucket.size();j++){
             HTObject obj=bucket.at(j);
@@ -44,7 +43,7 @@ int main(void){
     int i =0;
     while (!pq.empty() && i< K_N ){
         PQObject pqo = pq.top();
-        printImage(pqo.getVector());
+        //printImage(pqo.getVector());
         cout << i <<" distance " << pqo.getDistance() << " index " << pqo.getIndex() << endl;
         pq.pop();
         i++;

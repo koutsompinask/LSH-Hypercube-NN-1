@@ -5,9 +5,9 @@
 #include <vector>
 #include <random>
 #define DIM 784
-#define TABLESIZE 98
+#define TABLESIZE 10
 #define K_DIM 4
-#define WIN 5
+#define WIN 1000
 #define M_NUM 0xFFFA
 using namespace std;
 
