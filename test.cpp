@@ -10,7 +10,7 @@ using namespace std;
 #include "hashtable.h"
 #include "pqobject.h"
 
-int main(void){
+int main(int argc, char* argv[]){
     HashTable *ht[L];
     for (int i=0; i < L ; i++){
         ht[i] = new HashTable();

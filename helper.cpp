@@ -1,8 +1,26 @@
 #include <iostream>
 #include <vector>
 #include <cmath>
+#include <string>
+#include <map>
 #define DIM 784
 using namespace std;
+
+map<string, string> getArguments(int argc, char*argv[]){
+    map<string, string> clArguments;
+    for (int i=1; i<argc; i+=2){
+        if (i+1<argc){
+            string key=argv[i];
+            if (key[0]='-'){
+                key.erase(key.begin());
+            }
+            string value=argv[i+1];
+            clArguments[key]=value;
+        }
+    }
+    return clArguments;
+}
+
 
 double dist(vector<int> p,vector<int> q){
     if(p.size() != q.size()) return -1;
