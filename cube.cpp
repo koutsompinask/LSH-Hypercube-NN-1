@@ -56,7 +56,7 @@ int main(int argc, char* argv[]){
         cout << "Query: " << k <<endl;
 
         auto startLsh = chrono::high_resolution_clock::now();
-        vector<HCObject> bucket = hc.getBucket(query);//only queries in probe;
+        vector<HCObject> bucket = hc.getBucket(query,PROBES,M);//only queries in probe;
         for (int j=0;j<bucket.size();j++){
             HCObject obj=bucket.at(j);
             if (indexes.find(obj.index)==indexes.end()) {

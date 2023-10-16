@@ -3,6 +3,17 @@
 #include <cmath>
 #include <bitset>
 
+vector<int> HyperCube::getNprobes(int maxDif, string number,vector<int> vectorSoFar , int bitSoFar){
+    if(maxDif==0) return vectorSoFar;
+    if(bitSoFar==D_DIM) return vectorSoFar;
+    string modified(number);
+    modified.at(bitSoFar) = '0'+('1'-modified[bitSoFar]);
+    if(maxDif==1) vectorSoFar.push_back(stoi(modified,nullptr,2));
+    vectorSoFar=getNprobes(maxDif-1,modified,vectorSoFar,bitSoFar+1);
+    vectorSoFar=getNprobes(maxDif,number,vectorSoFar,bitSoFar+1);
+    return vectorSoFar;
+}
+
 HyperCube::HyperCube(int D_DIM) :D_DIM(D_DIM),v_vects(D_DIM, vector<double>(DIM)),rs(D_DIM),ts(D_DIM),table(pow(2,D_DIM)){
     //init distributions
     random_device rd;
@@ -52,4 +63,28 @@ void HyperCube::print(){
         // }
         cout << "\n";
     }
+}
+
+vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
+    int h=hash(p);
+    bitset<32> binary(h);
+    string number = binary.to_string().substr(32-D_DIM,32);//cut last D_DIM digits (numbers of f)
+    vector<int> probesVector={h};//probes so far
+    vector<HCObject> dataVector = table.at(h);
+    int j=dataVector.size();//points in return vector so far
+    int i=1;//bit differences (start with 1)
+    while(i < D_DIM){//just make sure we dont get out of number bits range
+        probesVector=getNprobes(i,number,probesVector,0);//get probes with i bits different
+        for (int n: probesVector){
+            for (HCObject hco : table.at(n)){
+                dataVector.push_back(hco);
+                j++;
+                if (j==maxPoints) break;//end (enough points)
+            }
+            i++;
+            if (j==maxPoints || i==probes) break; //end (enough points or probes)
+        }
+        if (j==maxPoints || i==probes) break; //end (enough points or probes)
+    }
+    return dataVector;
 }
