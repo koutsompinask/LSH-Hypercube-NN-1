@@ -45,7 +45,7 @@ void HyperCube::place(vector<int> p,int index){
 }
 
 void HyperCube::print(){
-    for (int i=0 ; i < TABLESIZE ; i++){
+    for (int i=0 ; i < table.size() ; i++){
         cout << "bucket " << i << ": (" << table[i].size() << "points) ";
         // for (int j=0 ; j < table[i].size() ; j++){
         //     table[i][j].print();

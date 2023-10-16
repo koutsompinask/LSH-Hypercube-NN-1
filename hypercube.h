@@ -6,7 +6,7 @@
 #include <random>
 #define DIM 784
 #define TABLESIZE 10
-#define WIN 1000
+#define WIN 100
 #define M_NUM 0xFFFA
 using namespace std;
 
