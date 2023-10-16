@@ -1,0 +1,42 @@
+#ifndef HYPERCUBE_H
+#define HYPERCUBE_H
+
+#include <iostream>
+#include <vector>
+#include <random>
+#define DIM 784
+#define TABLESIZE 10
+#define WIN 1000
+#define M_NUM 0xFFFA
+using namespace std;
+
+class HCObject{
+    private:
+    public:
+        const uint index;
+        const vector<int> p;
+        HCObject(vector<int> p,uint index):p(p),index(index){};
+        void print(){
+            for (int i=0;i<p.size();i++) {
+                cout << p.at(i) << ",";
+                if ((i+1)%28==0) cout << endl;
+            }
+        }
+};
+
+class HyperCube{
+    private:
+        vector<vector<HCObject>> table;
+        vector<vector<double>> v_vects;
+        vector<uint> rs;
+        vector<double> ts;
+        const int D_DIM;
+        int hash(vector<int> p);
+    public:
+        vector<HCObject> getBucket(vector<int> p){return table.at(hash(p));};
+        HyperCube(int d);
+        void place(vector<int> p,int index);
+        void print();
+};
+
+#endif

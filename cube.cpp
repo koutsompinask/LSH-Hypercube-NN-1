@@ -1,0 +1,112 @@
+#include <iostream>
+#include <vector>
+#include <fstream>
+#include <queue>
+#include <map>
+#include <string>
+#include <unordered_set>
+#include <chrono>
+#define D_DEF 14
+#define M_DEF 10
+#define K_N_DEF 1
+#define K_DIM_DEF 4
+#define R_DEF 10000
+#define PROBES_DEF 2
+using namespace std;
+#include "helper.h"
+#include "hypercube.h"
+#include "pqobject.h"
+
+int main(int argc, char* argv[]){
+    map<string,string> args=getArguments(argc,argv);
+    const int D = (args.count("k")==1) ? stoi(args["k"]) : D_DEF;
+    const int M = (args.count("M")==1) ? stoi(args["M"]) : M_DEF;
+    const int K_N = (args.count("N")==1) ? stoi(args["N"]) : K_N_DEF;
+    const int R = (args.count("R")==1) ? stoi(args["R"]) : R_DEF;
+    const int PROBES = (args.count("PROBES")==1) ? stoi(args["PROBES"]) : PROBES_DEF;
+    const bool skipId = (args.count("id")==0);
+    const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
+    const string queryFile = (args.count("q")==1) ? args["q"] : "query.dat";
+    const string outputFile = (args.count("o")==1) ? args["o"] : "";
+
+    ofstream output ;
+    if (outputFile.compare("")!=0){
+        output=ofstream(outputFile);
+        if (output.is_open()) {
+            cout.rdbuf(output.rdbuf());
+        }
+    }
+
+    HyperCube hc(D);
+    vector<vector<int>> photos=readInput(inputFile);  
+    vector<vector<int>> queries = readQuery(queryFile,10); 
+
+    for (int i=0;i<photos.size();i++){
+        hc.place(photos.at(i),i);
+    }
+
+    unordered_set<int> indexes;//set for not storing same items multiple times
+
+    cout << "finished training\n";
+
+    for (int k=0;k<queries.size();k++){
+        priority_queue<PQObject> pq;
+        priority_queue<PQObject> pq_real;
+        vector<int> query=queries.at(k);
+        cout << "Query: " << k <<endl;
+
+        auto startLsh = chrono::high_resolution_clock::now();
+        vector<HCObject> bucket = hc.getBucket(query);//only queries in probe;
+        for (int j=0;j<bucket.size();j++){
+            HCObject obj=bucket.at(j);
+            if (indexes.find(obj.index)==indexes.end()) {
+                PQObject pqo(dist(query,obj.p),obj.p,obj.index);
+                pq.push(pqo);
+                indexes.insert(obj.index);
+            }
+        }
+        auto endLsh = chrono::high_resolution_clock::now();
+        auto durationLsh = chrono::duration_cast<std::chrono::microseconds>(endLsh - startLsh);
+
+        auto startTrue = chrono::high_resolution_clock::now();
+        for (int i=0;i<photos.size();i++){
+            vector<int> obj=photos.at(i);
+            PQObject pqo(dist(query,obj),obj,i);
+            pq_real.push(pqo);
+        }
+        auto endTrue = chrono::high_resolution_clock::now();
+        auto durationTrue = chrono::duration_cast<std::chrono::microseconds>(endTrue - startTrue);
+
+        int i = 0;
+        while (!pq.empty() && i< K_N ){
+            PQObject pqo = pq.top();
+            PQObject pqo_real = pq_real.top();
+            cout << "Nearest Neighbour " << i+1 << " : " <<  pqo.getIndex() << endl;
+            cout << "Distance :" << pqo.getDistance() << endl;
+            cout << "Real Distance :" << pqo_real.getDistance() << endl;
+            pq.pop();
+            pq_real.pop();
+            i++;
+        }
+        cout << "tLsh: " << double(durationLsh.count()/1e6) << " seconds" << endl;
+        cout << "tReal: " << double(durationTrue.count()/1e6) << " seconds" << endl;
+
+        cout << "Range Search :\n";
+        int l=0;
+        for (int j=0;j<bucket.size();j++){
+            HCObject obj=bucket.at(j);
+            double d = dist(obj.p,query);
+            if (d < R) {
+                cout << "Index " << obj.index << " distance " << d << endl;
+                l++;
+            }
+            if (l>=20) break;
+        }
+        cout << endl;
+        fflush(stdout);
+    }
+
+    if (output.is_open()) output.close();
+
+    return 0;
+}

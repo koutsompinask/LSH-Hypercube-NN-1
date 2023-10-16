@@ -1,18 +1,29 @@
 CC = g++
-SRC = lsh.cpp hashtable.cpp helper.cpp 
-OBJ = lsh.o hashtable.o helper.o 
-EX = lsh
+SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp
+OBJLSH = lsh.o hashtable.o helper.o
+OBJCUBE = cube.o hypercube.o helper.o 
+OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o
+EX = lsh cube
 
 all : $(EX)
 
-lsh : $(OBJ)
+lsh : $(OBJLSH)
+	$(CC) $^ -o $@
+
+cube : $(OBJCUBE)
 	$(CC) $^ -o $@
 
 lsh.o : lsh.cpp hashtable.o helper.o
 	$(CC) -c lsh.cpp -o lsh.o
 
+cube.o : cube.cpp hypercube.o helper.o
+	$(CC) -c cube.cpp -o cube.o
+
 hashtable.o : hashtable.cpp hashtable.h
 	$(CC) -c hashtable.cpp -o hashtable.o
+
+hypercube.o : hypercube.cpp hypercube.h
+	$(CC) -c hypercube.cpp -o hypercube.o
 
 helper.o : helper.cpp helper.h
 	$(CC) -c helper.cpp -o helper.o
