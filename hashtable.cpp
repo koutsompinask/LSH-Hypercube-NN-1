@@ -1,7 +1,7 @@
 #include "hashtable.h"
 #include <cstdlib>
 
-HashTable::HashTable() : v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
+HashTable::HashTable(int K_DIM) :K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
     //init distributions
     random_device rd;
     mt19937 generator(rd());
