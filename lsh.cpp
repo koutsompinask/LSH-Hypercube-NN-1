@@ -104,7 +104,7 @@ int main(int argc, char* argv[]){
                 HTObject obj=bucket.at(j);
                 double d = dist(obj.p,query);
                 if (d < R) {
-                    cout << "Index " << obj.id << " distance " << d << endl;
+                    cout << "Index " << obj.index << " distance " << d << endl;
                     l++;
                 }
                 if (l>=20) break;
