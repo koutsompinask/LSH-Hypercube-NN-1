@@ -1,15 +1,15 @@
 CC = g++
-SRC = test.cpp hashtable.cpp helper.cpp 
-OBJ = test.o hashtable.o helper.o 
-EX = main
+SRC = lsh.cpp hashtable.cpp helper.cpp 
+OBJ = lsh.o hashtable.o helper.o 
+EX = lsh
 
 all : $(EX)
 
-$(EX) : $(OBJ)
+lsh : $(OBJ)
 	$(CC) $^ -o $@
 
-test.o : test.cpp hashtable.o helper.o
-	$(CC) -c test.cpp -o test.o
+lsh.o : lsh.cpp hashtable.o helper.o
+	$(CC) -c lsh.cpp -o lsh.o
 
 hashtable.o : hashtable.cpp hashtable.h
 	$(CC) -c hashtable.cpp -o hashtable.o
