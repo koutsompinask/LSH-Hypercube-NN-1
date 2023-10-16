@@ -21,6 +21,7 @@ int main(int argc, char* argv[]){
     const int K_DIM = (args.count("k")==1) ? stoi(args["k"]) : K_DIM_DEF;
     const int K_N = (args.count("N")==1) ? stoi(args["N"]) : K_N_DEF;
     const int R = (args.count("R")==1) ? stoi(args["R"]) : R_DEF;
+    const bool skipId = (args.count("id")==0);
     const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
     const string queryFile = (args.count("q")==1) ? args["q"] : "query.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
@@ -62,7 +63,7 @@ int main(int argc, char* argv[]){
             uint id = ht[i]->id(query);
             for (int j=0;j<bucket.size();j++){
                 HTObject obj=bucket.at(j);
-                if (indexes.find(obj.index)==indexes.end()) {
+                if (indexes.find(obj.index)==indexes.end() && (skipId || obj.id==id)) {//only check for id if -id is given
                     PQObject pqo(dist(query,obj.p),obj.p,obj.index);
                     pq.push(pqo);
                     indexes.insert(obj.index);
