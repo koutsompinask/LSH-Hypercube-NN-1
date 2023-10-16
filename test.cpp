@@ -5,6 +5,7 @@
 #include <map>
 #include <string>
 #include <unordered_set>
+#include <chrono>
 #define L_DEF 5
 #define K_N_DEF 1
 #define K_DIM_DEF 4
@@ -54,6 +55,8 @@ int main(int argc, char* argv[]){
         priority_queue<PQObject> pq_real;
         vector<int> query=queries.at(k);
         cout << "Query: " << k <<endl;
+
+        auto startLsh = chrono::high_resolution_clock::now();
         for(int i=0;i<L;i++){
             vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);
             uint id = ht[i]->id(query);
@@ -66,12 +69,17 @@ int main(int argc, char* argv[]){
                 }
             }
         }
+        auto endLsh = chrono::high_resolution_clock::now();
+        auto durationLsh = chrono::duration_cast<std::chrono::microseconds>(endLsh - startLsh);
 
+        auto startTrue = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){
             vector<int> obj=photos.at(i);
             PQObject pqo(dist(query,obj),obj,i);
             pq_real.push(pqo);
         }
+        auto endTrue = chrono::high_resolution_clock::now();
+        auto durationTrue = chrono::duration_cast<std::chrono::microseconds>(endTrue - startTrue);
 
         int i = 0;
         while (!pq.empty() && i< K_N ){
@@ -84,6 +92,8 @@ int main(int argc, char* argv[]){
             pq_real.pop();
             i++;
         }
+        cout << "tLsh: " << double(durationLsh.count()/1e6) << " seconds" << endl;
+        cout << "tReal: " << double(durationTrue.count()/1e6) << " seconds" << endl;
 
         cout << "Range Search :\n";
         int l=0;
