@@ -68,12 +68,13 @@ void HyperCube::print(){
 vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
     int h=hash(p);
     bitset<32> binary(h);
-    string number = binary.to_string().substr(32-D_DIM,32);//cut last D_DIM digits (numbers of f)
-    vector<int> probesVector={h};//probes so far
+    string number = binary.to_string().substr(32-D_DIM,32);//cut last D_DIM digits (=dimension of f)
     vector<HCObject> dataVector = table.at(h);
     int j=dataVector.size();//points in return vector so far
     int i=1;//bit differences (start with 1)
+    int probesChecked=1;//probes so far (start with 1)
     while(i < D_DIM){//just make sure we dont get out of number bits range
+        vector<int> probesVector;
         probesVector=getNprobes(i,number,probesVector,0);//get probes with i bits different
         for (int n: probesVector){
             for (HCObject hco : table.at(n)){
@@ -81,10 +82,10 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
                 j++;
                 if (j==maxPoints) break;//end (enough points)
             }
-            i++;
-            if (j==maxPoints || i==probes) break; //end (enough points or probes)
+            probesChecked++;
+            if (j==maxPoints || probesChecked==probes) break; //end (enough points or probes)
         }
-        if (j==maxPoints || i==probes) break; //end (enough points or probes)
+        if (j==maxPoints || probesChecked==probes) break; //end (enough points or probes)
     }
     return dataVector;
 }
