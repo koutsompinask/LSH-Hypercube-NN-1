@@ -14,7 +14,7 @@ vector<int> HyperCube::getNprobes(int maxDif, string number,vector<int> vectorSo
     return vectorSoFar;
 }
 
-HyperCube::HyperCube(int D_DIM) :D_DIM(D_DIM),v_vects(D_DIM, vector<double>(DIM)),rs(D_DIM),ts(D_DIM),table(pow(2,D_DIM)){
+HyperCube::HyperCube(int D_DIM) :D_DIM(D_DIM),v_vects(D_DIM, vector<double>(DIM)),rs(D_DIM),ts(D_DIM),table(pow(2,D_DIM)),f(D_DIM){
     //init distributions
     random_device rd;
     mt19937 generator(rd());
@@ -41,7 +41,9 @@ int HyperCube::hash(vector<int> p){
         }
         //+t div w
         uint h=unsigned(floor((res+ts[i])/WIN));
-        val[i]='0'+(h%2);
+        uint fVal;
+        if (f[i].count(h)==0) f[i][h]=rand()%2; // if (fi(hi(p))) isn't saved , save it
+        val[i]='0'+f[i][h];//0 or 1
     }
     val[D_DIM]='\0';
     int decimalValue = strtol(val, NULL, 2);
@@ -72,8 +74,7 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
     vector<HCObject> dataVector = table.at(h);
     int j=dataVector.size();//points in return vector so far
     int i=1;//bit differences (start with 1)
-    int probesChecked=1;//probes so far (start with 1)
-    while(i < D_DIM){//just make sure we dont get out of number bits range
+    while(i < D_DIM && i <= probes){//just make sure we dont get out of number bits range
         vector<int> probesVector;
         probesVector=getNprobes(i,number,probesVector,0);//get probes with i bits different
         for (int n: probesVector){
@@ -82,10 +83,10 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
                 j++;
                 if (j==maxPoints) break;//end (enough points)
             }
-            probesChecked++;
-            if (j==maxPoints || probesChecked==probes) break; //end (enough points or probes)
+            if (j==maxPoints) break; //end (enough points or probes)
         }
-        if (j==maxPoints || probesChecked==probes) break; //end (enough points or probes)
+        i++;
+        if (j==maxPoints) break; //end (enough points or probes)
     }
     return dataVector;
 }

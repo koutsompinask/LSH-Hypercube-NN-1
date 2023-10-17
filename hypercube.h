@@ -4,9 +4,10 @@
 #include <iostream>
 #include <vector>
 #include <random>
+#include <map>
 #define DIM 784
 #define TABLESIZE 10
-#define WIN 100
+#define WIN 1000
 #define M_NUM 0xFFFA
 using namespace std;
 
@@ -33,6 +34,7 @@ class HyperCube{
         const int D_DIM;
         int hash(vector<int> p);
         vector<int> getNprobes(int maxDif, string number,vector<int> vectorSoFar , int bitSoFar);
+        vector<map<uint,int>> f;
     public:
         vector<HCObject> getBucket(vector<int> p){return table.at(hash(p));};
         vector<HCObject> getBucket(vector<int> p,int probes,int maxPoints);
