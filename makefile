@@ -1,8 +1,8 @@
 CC = g++
-SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp
+SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp clustering.cpp
 OBJLSH = lsh.o hashtable.o helper.o
 OBJCUBE = cube.o hypercube.o helper.o 
-OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o
+OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o clustering.o
 EX = lsh cube
 
 all : $(EX)
@@ -28,6 +28,8 @@ hypercube.o : hypercube.cpp hypercube.h
 helper.o : helper.cpp helper.h
 	$(CC) -c helper.cpp -o helper.o
 
+clustering.o : clustering.cpp helper.o
+	$(CC) -c clustering.cpp -o clustering.o
 
 clean:
 	rm -rf $(OBJ) $(EX)

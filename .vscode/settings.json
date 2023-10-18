@@ -3,6 +3,7 @@
         "iostream": "cpp",
         "cstddef": "cpp",
         "iosfwd": "cpp",
-        "ostream": "cpp"
+        "ostream": "cpp",
+        "random": "cpp"
     }
 }

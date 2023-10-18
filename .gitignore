@@ -1,2 +1,9 @@
 .nfs0000000008350bad00000056
 output.txt
+cube
+cube.o
+hashtable.o
+helper.o
+hypercube.o
+lsh
+lsh.o

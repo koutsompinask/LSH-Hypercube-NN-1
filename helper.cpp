@@ -101,3 +101,17 @@ void printImage(vector<int> query){
         if ((i+1)%28==0) cout <<endl;
     }
 }
+
+int bSearch(vector<double> p, double l, double r, double x){
+    if (r>=l){
+        int mid=l+(r-1)/2;
+        if ( (p[mid-1] < x) && (p[mid] >= x)){
+            return mid;
+        }
+        if (p[mid]>x ){
+            return bSearch(p, l, mid-1, x);
+        }
+        return bSearch(p, mid+1, r, x);
+    }
+    return -1;
+}
