@@ -39,7 +39,6 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
             if (r!=0) sum += ps.at(r-1);
             ps.push_back(sum);
         }
-<<<<<<< HEAD
         double x = double(rand()) / RAND_MAX * ps.at(ps.size()-1);//get a random number in (0,totalsums(n-t))
         int index = bSearch(ps, 0, ps.size()-1, x);//get corresponding index
         centroids.push_back(photos.at(index));
@@ -49,23 +48,6 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
         c++;
     }
     return centroids;
-=======
-        double x = (rand()/(p.size()));
-        // we need to sort totalSums to do a binary search so copy the vector
-        vector<double> copySums = totalSums;
-        sort(copySums.begin(), copySums.end());
-        int index = bSearch(copySums, 0.0, p.size()-1, x);
-        // we found in a sorted vector of sums the index we want. 
-        // we have to find the index in the totalSums vector now
-        int r;
-        for(r=0; r<p.size(); r++){
-            if(totalSums[r]==copySums[index]){
-                break;
-            }
-        }
-        centroids.push_back(p[r]);
-        p.erase(p.begin()+r);
->>>>>>> ac6d3012e2911e492cdcdcb885df0a1aa06cf834
 }
 
 int main(int argc,char *argv[]){
