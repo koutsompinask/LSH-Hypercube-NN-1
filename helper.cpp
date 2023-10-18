@@ -102,16 +102,18 @@ void printImage(vector<int> query){
     }
 }
 
-int bSearch(vector<double> p, double l, double r, double x){
-    if (r>=l){
-        int mid=l+(r-1)/2;
+int bSearch(vector<double> p, int l, int r, double x){
+    if (l<=r){
+        int mid=(l+r)/2;
         if ( (p[mid-1] < x) && (p[mid] >= x)){
             return mid;
         }
-        if (p[mid]>x ){
+        if (p[mid-1] >= x ){
             return bSearch(p, l, mid-1, x);
         }
-        return bSearch(p, mid+1, r, x);
+        if (p[mid] < x ){
+            return bSearch(p, mid+1, r, x);
+        }
     }
-    return -1;
+    exit(-1);//something went wrong
 }

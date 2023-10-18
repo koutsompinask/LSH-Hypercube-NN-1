@@ -2,8 +2,9 @@ CC = g++
 SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp clustering.cpp
 OBJLSH = lsh.o hashtable.o helper.o
 OBJCUBE = cube.o hypercube.o helper.o 
+OBJCLSTR = clustering.o helper.o
 OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o clustering.o
-EX = lsh cube
+EX = lsh cube clustering
 
 all : $(EX)
 
@@ -11,6 +12,9 @@ lsh : $(OBJLSH)
 	$(CC) $^ -o $@
 
 cube : $(OBJCUBE)
+	$(CC) $^ -o $@
+
+clustering : $(OBJCLSTR)
 	$(CC) $^ -o $@
 
 lsh.o : lsh.cpp hashtable.o helper.o
