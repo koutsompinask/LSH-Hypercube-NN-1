@@ -7,3 +7,5 @@ helper.o
 hypercube.o
 lsh
 lsh.o
+clustering.o
+clustering
