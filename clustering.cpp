@@ -56,4 +56,5 @@ void init(vector<vector<int>> p){
             }
         }
         centroids.push_back(p[r]);
+        p.erase(p.begin()+r);
 }
