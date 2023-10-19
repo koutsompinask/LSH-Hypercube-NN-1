@@ -43,7 +43,7 @@ int main(int argc, char* argv[]){
 
     for (int i=0;i<photos.size();i++){
         for (int j=0; j<L ;j++ ){
-            ht[j]->place(photos.at(i),i);
+            ht[j]->place(photos[i],i);
         }
     }
 
@@ -54,7 +54,7 @@ int main(int argc, char* argv[]){
     for (int k=0;k<queries.size();k++){
         priority_queue<PQObject> pq;
         priority_queue<PQObject> pq_real;
-        vector<int> query=queries.at(k);
+        vector<int> query=queries[k];
         cout << "Query: " << k <<endl;
 
         auto startLsh = chrono::high_resolution_clock::now();
@@ -62,7 +62,7 @@ int main(int argc, char* argv[]){
             vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);
             uint id = ht[i]->id(query);
             for (int j=0;j<bucket.size();j++){
-                HTObject obj=bucket.at(j);
+                HTObject obj=bucket[j];
                 if (indexes.find(obj.index)==indexes.end() && (skipId || obj.id==id)) {//only check for id if -id is given
                     PQObject pqo(dist(query,obj.p),obj.p,obj.index);
                     pq.push(pqo);
@@ -75,7 +75,7 @@ int main(int argc, char* argv[]){
 
         auto startTrue = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){
-            vector<int> obj=photos.at(i);
+            vector<int> obj=photos[i];
             PQObject pqo(dist(query,obj),obj,i);
             pq_real.push(pqo);
         }
@@ -101,7 +101,7 @@ int main(int argc, char* argv[]){
         for(int i=0;i<L;i++){
             vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);
             for (int j=0;j<bucket.size();j++){
-                HTObject obj=bucket.at(j);
+                HTObject obj=bucket[j];
                 double d = dist(obj.p,query);
                 if (d < R) {
                     cout << "Index " << obj.index << " distance " << d << endl;

@@ -7,7 +7,7 @@ vector<int> HyperCube::getNprobes(int maxDif, string number,vector<int> vectorSo
     if(maxDif==0) return vectorSoFar;
     if(bitSoFar==D_DIM) return vectorSoFar;
     string modified(number);
-    modified.at(bitSoFar) = '0'+('1'-modified[bitSoFar]);
+    modified[bitSoFar] = '0'+('1'-modified[bitSoFar]);
     if(maxDif==1) vectorSoFar.push_back(stoi(modified,nullptr,2));
     vectorSoFar=getNprobes(maxDif-1,modified,vectorSoFar,bitSoFar+1);
     vectorSoFar=getNprobes(maxDif,number,vectorSoFar,bitSoFar+1);
@@ -71,14 +71,14 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
     int h=hash(p);
     bitset<32> binary(h);
     string number = binary.to_string().substr(32-D_DIM,32);//cut last D_DIM digits (=dimension of f)
-    vector<HCObject> dataVector = table.at(h);
+    vector<HCObject> dataVector = table[h];
     int j=dataVector.size();//points in return vector so far
     int i=1;//bit differences (start with 1)
     while(i < D_DIM && i <= probes){//just make sure we dont get out of number bits range
         vector<int> probesVector;
         probesVector=getNprobes(i,number,probesVector,0);//get probes with i bits different
         for (int n: probesVector){
-            for (HCObject hco : table.at(n)){
+            for (HCObject hco : table[n]){
                 dataVector.push_back(hco);
                 j++;
                 if (j==maxPoints) break;//end (enough points)

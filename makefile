@@ -34,6 +34,6 @@ helper.o : helper.cpp helper.h
 
 clustering.o : clustering.cpp helper.o
 	$(CC) -c clustering.cpp -o clustering.o
-
+	
 clean:
 	rm -rf $(OBJ) $(EX)

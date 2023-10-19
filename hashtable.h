@@ -20,7 +20,7 @@ class HTObject{
         void print(){
             cout << " id : " << id << endl;
             for (int i=0;i<p.size();i++) {
-                cout << p.at(i) << ",";
+                cout << p[i] << ",";
                 if ((i+1)%28==0) cout << endl;
             }
         }
@@ -36,7 +36,7 @@ class HashTable{
         uint g(vector<int> p);
     public:
         int hash(vector<int> p){return g(p)%TABLESIZE;};
-        vector<HTObject> getBucket(vector<int> p){return table.at(hash(p));};
+        vector<HTObject> getBucket(vector<int> p){return table[hash(p)];};
         uint id(vector<int> p){return g(p)%M_NUM;};
         HashTable(int K_DIM);
         void place(vector<int> p,int index);

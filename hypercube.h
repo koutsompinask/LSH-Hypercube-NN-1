@@ -19,7 +19,7 @@ class HCObject{
         HCObject(vector<int> p,uint index):p(p),index(index){};
         void print(){
             for (int i=0;i<p.size();i++) {
-                cout << p.at(i) << ",";
+                cout << p[i] << ",";
                 if ((i+1)%28==0) cout << endl;
             }
         }
@@ -36,7 +36,7 @@ class HyperCube{
         vector<int> getNprobes(int maxDif, string number,vector<int> vectorSoFar , int bitSoFar);
         vector<map<uint,int>> f;
     public:
-        vector<HCObject> getBucket(vector<int> p){return table.at(hash(p));};
+        vector<HCObject> getBucket(vector<int> p){return table[hash(p)];};
         vector<HCObject> getBucket(vector<int> p,int probes,int maxPoints);
         HyperCube(int d);
         void place(vector<int> p,int index);

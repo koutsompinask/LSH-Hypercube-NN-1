@@ -20,16 +20,33 @@ map<string, string> getArguments(int argc, char*argv[]){
 }
 
 
-double dist(vector<int> p,vector<int> q){
-    if(p.size() != q.size()) return -1;
+double dist(const vector<int> &p,const vector<int> &q){
+    if(p.size() != q.size()) {
+        cerr << "error in dist (different vector sizes)\n";
+        exit(-1);
+    }
     double dist=0.0;
     for (int i=0;i<p.size();i++){
-        dist+=pow((p.at(i)-q.at(i)),2.0);
+        double dif = p[i]-q[i];
+        dist+=dif*dif;
     }
-    return pow(dist,0.5);
+    return sqrt(dist);
 }
 
-vector<vector<int>> readInput(string filename){
+double dist(const vector<int> &p,const vector<double> &q){
+    if(p.size() != q.size()) {
+        cerr << "error in dist (different vector sizes)\n";
+        exit(-1);
+    }
+    double dist=0.0;
+    for (int i=0;i<p.size();i++){
+        double dif = p[i]-q[i];
+        dist+=dif*dif;
+    }
+    return sqrt(dist);
+}
+
+vector<vector<int>> readInput(string filename,int limit=0){
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
     if (!file) {
         cerr << "Failed to open the file: " << filename << endl;
@@ -57,6 +74,7 @@ vector<vector<int>> readInput(string filename){
             v.push_back(int(byte[k]));
         }
         bytes.push_back(v);
+        if (limit!=0 && i==limit) break;
     }
     fclose(file);
     return bytes;

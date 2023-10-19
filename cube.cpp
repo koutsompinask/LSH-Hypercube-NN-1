@@ -42,7 +42,7 @@ int main(int argc, char* argv[]){
     vector<vector<int>> queries = readQuery(queryFile,10); 
 
     for (int i=0;i<photos.size();i++){
-        hc.place(photos.at(i),i);
+        hc.place(photos[i],i);
     }
 
     unordered_set<int> indexes;//set for not storing same items multiple times
@@ -52,13 +52,13 @@ int main(int argc, char* argv[]){
     for (int k=0;k<queries.size();k++){
         priority_queue<PQObject> pq;
         priority_queue<PQObject> pq_real;
-        vector<int> query=queries.at(k);
+        vector<int> query=queries[k];
         cout << "Query: " << k <<endl;
 
         auto startLsh = chrono::high_resolution_clock::now();
         vector<HCObject> bucket = hc.getBucket(query,PROBES,M);//only queries in probe;
         for (int j=0;j<bucket.size();j++){
-            HCObject obj=bucket.at(j);
+            HCObject obj=bucket[j];
             if (indexes.find(obj.index)==indexes.end()) {
                 PQObject pqo(dist(query,obj.p),obj.p,obj.index);
                 pq.push(pqo);
@@ -70,7 +70,7 @@ int main(int argc, char* argv[]){
 
         auto startTrue = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){
-            vector<int> obj=photos.at(i);
+            vector<int> obj=photos[i];
             PQObject pqo(dist(query,obj),obj,i);
             pq_real.push(pqo);
         }
@@ -94,7 +94,7 @@ int main(int argc, char* argv[]){
         cout << "Range Search :\n";
         int l=0;
         for (int j=0;j<bucket.size();j++){
-            HCObject obj=bucket.at(j);
+            HCObject obj=bucket[j];
             double d = dist(obj.p,query);
             if (d < R) {
                 cout << "Index " << obj.index << " distance " << d << endl;
