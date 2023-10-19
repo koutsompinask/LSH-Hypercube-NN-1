@@ -22,7 +22,7 @@ map<string, string> getArguments(int argc, char*argv[]){
 
 double dist(const vector<int> &p,const vector<int> &q){
     if(p.size() != q.size()) {
-        cerr << "error in dist (different vector sizes)\n";
+        cerr << p.size() << " " << q.size() <<"error in dist (different vector sizes)\n";
         exit(-1);
     }
     double dist=0.0;
@@ -35,7 +35,7 @@ double dist(const vector<int> &p,const vector<int> &q){
 
 double dist(const vector<int> &p,const vector<double> &q){
     if(p.size() != q.size()) {
-        cerr << "error in dist (different vector sizes)\n";
+        cerr << p.size() << " " << q.size() <<"error in dist (different vector sizes)\n";
         exit(-1);
     }
     double dist=0.0;

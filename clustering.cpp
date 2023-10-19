@@ -11,10 +11,9 @@
 
 using namespace std;
 
-
 vector<vector<int>> init(vector<vector<int>> photos,int k);
-void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<vector<int>*>> &clusterAssignment);
-double silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo);
+void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment);
+vector<double> silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo);
 
 int main(int argc,char *argv[]){
     map<string,string> args=getArguments(argc,argv);
@@ -26,7 +25,7 @@ int main(int argc,char *argv[]){
     const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
     srand(time(NULL));
-    vector<vector<int>> photos=readInput(inputFile,1000);
+    vector<vector<int>> photos=readInput(inputFile);
     vector<vector<int>> initCentroids=init(photos,K);
     vector<vector<double>> centroids(initCentroids.size());
     //cast centroids to double numbers
@@ -36,10 +35,13 @@ int main(int argc,char *argv[]){
         }
     }
     cout << "finished init++"<< endl;
-    vector<unordered_set<vector<int>*>> clusterAssignment(centroids.size());
+    vector<vector<int>> clusterAssignment(centroids.size());
     vector<int> belongsTo(photos.size());
     lloyds(photos,centroids,belongsTo,clusterAssignment);
-    //cout << "sillouete " << silhouette(photos,centroids,clusterAssignment,belongsTo);
+    vector<double> s = silhouette(photos,centroids,clusterAssignment,belongsTo);
+    cout << "sillouete [" ;
+    for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
+    cout << "total: " << s[s.size()-1] << " ]" << endl;  
     return 0;
 }
 
@@ -82,64 +84,61 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
     return centroids;
 }
 
-void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<vector<int>*>> &clusterAssignment){
+void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment){
     int maxIters = 100;
     int iters=0;
-    bool stop=false;
-    while(iters < maxIters && !stop){
+    int changes=11;
+    while(iters < maxIters && changes>10){
         //reset tables
         for (int i=0;i<centroids.size();i++){
             clusterAssignment[i].clear();
         }
-        int changes=0;
-        auto startLsh = chrono::high_resolution_clock::now();
-        stop = true;
+        changes=0;
+        auto start = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){
+            double mindist=dist(photos[i],centroids[0]);
             int cluster=0;
-            vector<int> *element=&(photos[i]);
-            double mindist=dist(*element,centroids[0]);
             for (int j=1; j<centroids.size() ; j++){
-                double d = dist(*element,centroids[j]);
+                double d = dist(photos[i],centroids[j]);
                 if (d < mindist) {
                     mindist=d;
                     cluster=j;
                 }
             }
             //add element to cluster
-            clusterAssignment[cluster].insert(element);
-            //keep indexes too
+            clusterAssignment[cluster].push_back(i);
+            //keep both directions of relation
             if (belongsTo[i]!=cluster){
-                stop=false;
                 belongsTo[i]=cluster;
                 changes++;
             }
         }
         
-        auto endLsh = chrono::high_resolution_clock::now();
         //update centroids
-        for(int i=0;i<centroids.size();i++){
-            for (int k=0;k<centroids[i].size();k++) {
+        for(int i=0;i<centroids.size();i++){ //for each centroid
+            for (int k=0;k<centroids[i].size();k++) { //for each dimension
                 double x=0.0;
-                for (vector<int> *e : clusterAssignment[i] ){
-                    x+=(*e)[k];
+                for (int index : clusterAssignment[i] ){ //for each element of cluster
+                    x+=photos[index][k];
                 }
-                centroids[i][k]=x/clusterAssignment[i].size();
+                centroids[i][k] = x / (clusterAssignment[i].size());
             }
         }
         iters++;
-        cout << iters << endl;
-        auto durationLsh = chrono::duration_cast<std::chrono::microseconds>(endLsh - startLsh);
-        cout << "changes " << changes << endl;
-        cout << "tLsh: " << double(durationLsh.count()/1e6) << " seconds" << endl;
+        cout << "loop " << iters ;
+        auto end = chrono::high_resolution_clock::now();
+        auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
+        cout << " changes " << changes ;
+        cout << " time: " << double(duration.count()/1e6) << " seconds" << endl;
     }
 }
 
-double silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo){
+vector<double> silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo){
     double sil=0.0;
-    double d[photos.size()][photos.size()];
-    cout << "entered0\n";
+    vector<double> s(centroids.size(),0.0);
+    //map<pair<int,int>,double> d;
+    //pair<int,int> p(0,0);
     for (int i=0;i<photos.size();i++){
-        cout << "entered1\n";
         //find second nearest
         double mindist = -1.0;
         int secNearest ;
@@ -147,37 +146,50 @@ double silhouette(vector<vector<int>> photos, vector<vector<double>> centroids ,
             if (belongsTo[i]==j) continue;
             double d = dist(photos[i],centroids[j]);
             if (mindist==-1.0 || mindist > d ){
-                d = mindist;
+                mindist = d;
                 secNearest = j;
             }
         }
-        cout << "entered2\n";
         double avgA = 0.0;
         for(int index : clusterAssignment[belongsTo[i]]){
-            cout << "A" << i << " " << index <<endl;
             if (index==i) continue;
-            if (d[i][index]!=0) avgA+=d[i][index];
-            else {
-                d[i][index]=dist(photos[i],photos[index]);
-                d[index][i]=d[i][index];
-                avgA += d[i][index]; 
-            }
+            // if (index<i) {
+            //     p.first=index;
+            //     p.second=i;
+            // }
+            // else {
+            //     p.first=i;
+            //     p.first=index;
+            // }
+            // if (d.count(p)==0) d[p] = dist(photos[i],photos[index]);
+            // avgA += d[p];
+            avgA += dist(photos[i],photos[index]);
         }
         avgA/=(clusterAssignment[belongsTo[i]].size()-1);
         double avgB = 0.0;
         for(int index : clusterAssignment[secNearest]){
-            cout << "B" << i << " " << index <<endl;
-            if (d[i][index]!=0) avgA+=d[i][index];
-            else {
-                d[i][index]=dist(photos[i],photos[index]);
-                d[index][i]=d[i][index];
-                avgA += d[i][index]; 
-            }
+            // if (index<i) {
+            //     p.first=index;
+            //     p.second=i;
+            // }
+            // else {
+            //     p.first=i;
+            //     p.first=index;
+            // }
+            // if (d.count(p)==0) d[p] = dist(photos[i],photos[index]);
+            // avgB += d[p];
+            avgB += dist(photos[i],photos[index]);
         }
         avgB/=clusterAssignment[secNearest].size();
-        if (avgA < avgB) sil += 1 - avgA/avgB;
-        else if (avgB < avgA) sil += avgB/avgA - 1;
-        // else sil += 0
+        double b = (avgA < avgB) ? 1 - avgA/avgB : avgB/avgA - 1;
+        s[belongsTo[i]] += b;
+        sil += b;
+        if (i%1000==0) cout << i <<endl;
     }
-    return sil/photos.size();
+    for (int i=0 ; i < s.size() ; i++ ) {
+        cout << "clustersize: " << clusterAssignment[i].size() << endl;
+        s[i]/=clusterAssignment[i].size();
+    }
+    s.push_back(sil/photos.size());
+    return s;
 }
