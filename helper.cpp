@@ -46,6 +46,19 @@ double dist(const vector<int> &p,const vector<double> &q){
     return sqrt(dist);
 }
 
+double dist(const vector<double> &p,const vector<double> &q){
+    if(p.size() != q.size()) {
+        cerr << p.size() << " " << q.size() <<"error in dist (different vector sizes)\n";
+        exit(-1);
+    }
+    double dist=0.0;
+    for (int i=0;i<p.size();i++){
+        double dif = p[i]-q[i];
+        dist+=dif*dif;
+    }
+    return sqrt(dist);
+}
+
 vector<vector<int>> readInput(string filename,int limit=0){
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
     if (!file) {

@@ -9,3 +9,4 @@ lsh
 lsh.o
 clustering.o
 clustering
+test.cpp

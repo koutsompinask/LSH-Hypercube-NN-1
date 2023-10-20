@@ -8,6 +8,7 @@ using namespace std;
 map<string, string> getArguments(int argc, char* argv[]);
 double dist(const vector<int> &p,const vector<int> &q);
 double dist(const vector<int> &p,const vector<double> &q);
+double dist(const vector<double> &p,const vector<double> &q);
 vector<vector<int>> readInput(string filename,int limit=0);
 vector<vector<int>> readQuery(string filename,int index);
 void printImage(vector<int> image);

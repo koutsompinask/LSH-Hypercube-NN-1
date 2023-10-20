@@ -7,13 +7,17 @@
 #include <unordered_set>
 #include <chrono>
 #include "helper.h"
+#include "hashtable.h"
+#include "hypercube.h"
 #define K 10
+#define L 5
 
 using namespace std;
 
 vector<vector<int>> init(vector<vector<int>> photos,int k);
-void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment);
-vector<double> silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo);
+void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment);
+void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo ,vector<vector<int>> &clusterAssignment);
+vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector<double>> &centroids , const vector<vector<int>> &clusterAssignment,const vector<int> &belongsTo);
 
 int main(int argc,char *argv[]){
     map<string,string> args=getArguments(argc,argv);
@@ -25,7 +29,7 @@ int main(int argc,char *argv[]){
     const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
     srand(time(NULL));
-    vector<vector<int>> photos=readInput(inputFile);
+    vector<vector<int>> photos=readInput(inputFile,5000);
     vector<vector<int>> initCentroids=init(photos,K);
     vector<vector<double>> centroids(initCentroids.size());
     //cast centroids to double numbers
@@ -35,13 +39,16 @@ int main(int argc,char *argv[]){
         }
     }
     cout << "finished init++"<< endl;
-    vector<vector<int>> clusterAssignment(centroids.size());
-    vector<int> belongsTo(photos.size());
-    lloyds(photos,centroids,belongsTo,clusterAssignment);
-    vector<double> s = silhouette(photos,centroids,clusterAssignment,belongsTo);
+    vector<vector<int>> loydsClusterAssignment(centroids.size());
+    vector<vector<int>> lshClusterAssignment(centroids.size());
+    vector<int> belongsTo(photos.size(),-1);
+    lloyds(photos,centroids,belongsTo,loydsClusterAssignment);
+    lshRange(photos,initCentroids,belongsTo,lshClusterAssignment);
+    vector<double> s = silhouette(photos,centroids,loydsClusterAssignment,belongsTo);
     cout << "sillouete [" ;
     for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
-    cout << "total: " << s[s.size()-1] << " ]" << endl;  
+    cout << "total: " << s[s.size()-1] << " ]" << endl;
+
     return 0;
 }
 
@@ -84,11 +91,11 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
     return centroids;
 }
 
-void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment){
+void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment){
     int maxIters = 100;
     int iters=0;
     int changes=11;
-    while(iters < maxIters && changes>10){
+    while(iters < maxIters && changes>0){
         //reset tables
         for (int i=0;i<centroids.size();i++){
             clusterAssignment[i].clear();
@@ -133,11 +140,12 @@ void lloyds(vector<vector<int>> photos , vector<vector<double>> &centroids , vec
     }
 }
 
-vector<double> silhouette(vector<vector<int>> photos, vector<vector<double>> centroids , vector<vector<int>> clusterAssignment,vector<int> belongsTo){
+vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector<double>> &centroids , const vector<vector<int>> &clusterAssignment,const vector<int> &belongsTo){
+    auto start = chrono::high_resolution_clock::now();
     double sil=0.0;
     vector<double> s(centroids.size(),0.0);
-    //map<pair<int,int>,double> d;
-    //pair<int,int> p(0,0);
+    // map<pair<int,int>,double> d;
+    // pair<int,int> p(0,0);
     for (int i=0;i<photos.size();i++){
         //find second nearest
         double mindist = -1.0;
@@ -184,12 +192,82 @@ vector<double> silhouette(vector<vector<int>> photos, vector<vector<double>> cen
         double b = (avgA < avgB) ? 1 - avgA/avgB : avgB/avgA - 1;
         s[belongsTo[i]] += b;
         sil += b;
-        if (i%1000==0) cout << i <<endl;
     }
     for (int i=0 ; i < s.size() ; i++ ) {
         cout << "clustersize: " << clusterAssignment[i].size() << endl;
         s[i]/=clusterAssignment[i].size();
     }
     s.push_back(sil/photos.size());
+    auto end = chrono::high_resolution_clock::now();
+    auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
+    cout << "Compution time: " << double(duration.count()/1e6) << " seconds" << endl;
     return s;
+}
+
+void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<vector<int>> &clusterAssignment){
+    // find the min dist between 2 centroids 
+    double minDist = -1.0;
+    for (int i=0 ; i<centroids.size()-1 ; i++){
+        for (int j=i+1 ; j<centroids.size() ; j++){
+            double d = dist(centroids[i],centroids[j]);
+            if ( minDist<0 || d<minDist ) minDist=d;
+        }
+    }
+    
+    double range = minDist/2;
+    HashTable *ht[L];
+    for (int i=0; i < L ; i++){
+        ht[i] = new HashTable(L);
+    }
+    //populate hash tables
+    for (int i=0; i<photos.size() ; i++){
+        for (int j=0; j<L ;j++ ){
+            ht[j]->place(photos[i],i);
+        }
+    }
+    vector<double> dCl(photos.size(),-1.0); //init distances
+    vector<vector<vector<HTObject>>> buckets(centroids.size(),vector<vector<HTObject>>(L)); //init and populate buckets
+    
+    for (int i=0; i < centroids.size() ; i++){
+        for (int j=0; j<L ; j++){
+            vector<HTObject> b = ht[j]->getBucket(centroids[i]);
+            for (int k=0; k < b.size() ; k++){
+                HTObject cop(b[k].id,b[k].p,b[k].index);
+                buckets[i][j].push_back(cop);
+            }
+        }
+    }
+    cout << "finished populating bukcets\n";
+    int changes = 11;
+    while (changes>0){
+        auto start = chrono::high_resolution_clock::now();
+        changes=0;
+        for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
+            for (int j=0; j<L ; j++){ //for each hash func
+                for (HTObject obj : (buckets[i][j])){ //for each object in it's bucket
+                    if (belongsTo[obj.index]==i) continue; //check if it already is in cluster
+                    double d = dist(obj.p,centroids[i]);
+                    if (d > range) continue; //check range
+                    if (d < dCl[obj.index] || dCl[obj.index]==-1.0){ //check if it belongs to other cluster
+                        belongsTo[obj.index] = i;
+                        dCl[obj.index]=d;
+                        changes++;
+                    }
+                }
+            }
+        }
+        auto end = chrono::high_resolution_clock::now();
+        auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
+        cout << "Compution time: " << double(duration.count()/1e6) << " seconds";
+        cout << changes << endl;
+        range*=2;
+    }
+    //assign the rest points
+    for (int i=0;i<belongsTo.size();i++){
+        //clusterAssignment[]
+    }
+    //delete hash tables
+    for (int i=0; i < L ; i++) {
+        delete(ht[i]);
+    }
 }
