@@ -41,13 +41,15 @@ int main(int argc,char *argv[]){
     cout << "finished init++"<< endl;
     vector<vector<int>> loydsClusterAssignment(centroids.size());
     vector<vector<int>> lshClusterAssignment(centroids.size());
-    vector<int> belongsTo(photos.size(),-1);
-    lloyds(photos,centroids,belongsTo,loydsClusterAssignment);
-    lshRange(photos,initCentroids,belongsTo,lshClusterAssignment);
-    vector<double> s = silhouette(photos,centroids,loydsClusterAssignment,belongsTo);
+    vector<int> loydsBelongsTo(photos.size(),-1);
+    vector<int> lshBelongsTo(photos.size(),-1);
+    lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment);
+    vector<double> s = silhouette(photos,centroids,loydsClusterAssignment,loydsBelongsTo);
     cout << "sillouete [" ;
     for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
     cout << "total: " << s[s.size()-1] << " ]" << endl;
+
+    lshRange(photos,initCentroids,lshBelongsTo,lshClusterAssignment);
 
     return 0;
 }
@@ -102,10 +104,10 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
         }
         changes=0;
         auto start = chrono::high_resolution_clock::now();
-        for (int i=0;i<photos.size();i++){
+        for (int i=0;i<photos.size();i++){//for each photo
             double mindist=dist(photos[i],centroids[0]);
             int cluster=0;
-            for (int j=1; j<centroids.size() ; j++){
+            for (int j=1; j<centroids.size() ; j++){ //find nearest centroid
                 double d = dist(photos[i],centroids[j]);
                 if (d < mindist) {
                     mindist=d;
