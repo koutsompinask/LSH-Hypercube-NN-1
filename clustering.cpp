@@ -29,42 +29,29 @@ int main(int argc,char *argv[]){
     const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
     srand(time(NULL));
-    vector<vector<int>> photos=readInput(inputFile,1000);
-    vector<vector<int>> initCentroids=init(photos,K);
-    vector<vector<double>> centroids(initCentroids.size());
+    vector<vector<int>> photos=readInput(inputFile,60000);
+    vector<vector<int>> intCentroids=init(photos,K);
+    vector<vector<double>> centroids(intCentroids.size());
     //cast centroids to double numbers
-    for (int i=0 ; i < initCentroids.size() ; i++){
-        for (int j = 0 ; j < initCentroids[0].size() ; j++){
-            centroids[i].push_back((double)initCentroids[i][j]);
+    for (int i=0 ; i < intCentroids.size() ; i++){
+        for (int j = 0 ; j < intCentroids[0].size() ; j++){
+            centroids[i].push_back((double)intCentroids[i][j]);
         }
     }
-    //keep copy for sillouette
-    vector<vector<double>> lshcentroids(centroids);
     cout << "finished init++"<< endl;
     
+    //loyds
+    //get Copy For loyds(it will change it)
+    vector<vector<double>> loydsInitCentroids(centroids);
     vector<vector<int>> loydsClusterAssignment(centroids.size());
-    vector<vector<int>> lshClusterAssignment(centroids.size());
     vector<int> loydsBelongsTo(photos.size(),-1);
-    vector<int> lshBelongsTo(photos.size(),-1);
     lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment);
-    vector<double> s = silhouette(photos,centroids,loydsClusterAssignment,loydsBelongsTo);
-    cout << "sillouete [" ;
-    for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
-    cout << "total: " << s[s.size()-1] << " ]" << endl;
+    //vector<double> s = silhouette(photos,loydsInitCentroids,loydsClusterAssignment,loydsBelongsTo);
 
-    lshRange(photos,initCentroids,lshBelongsTo,lshClusterAssignment);
-    
-    vector<vector<double>> lshcentroids(initCentroids.size());
-    //cast centroids to double numbers
-    for (int i=0 ; i < initCentroids.size() ; i++){
-        for (int j = 0 ; j < initCentroids[0].size() ; j++){
-            lshcentroids[i].push_back((double)initCentroids[i][j]);
-        }
-    }
-    s = silhouette(photos,lshcentroids,lshClusterAssignment,lshBelongsTo);
-    cout << "sillouete [" ;
-    for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
-    cout << "total: " << s[s.size()-1] << " ]" << endl;
+    vector<vector<int>> lshClusterAssignment(centroids.size());
+    vector<int> lshBelongsTo(photos.size(),-1);
+    lshRange(photos,intCentroids,lshBelongsTo,lshClusterAssignment);
+    //s = silhouette(photos,centroids,lshClusterAssignment,lshBelongsTo);
 
     return 0;
 }
@@ -214,7 +201,11 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
         cout << "clustersize: " << clusterAssignment[i].size() << endl;
         s[i]/=clusterAssignment[i].size();
     }
+    cout << "sillouete [" ;
+    for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
+    cout << s[s.size()-1] << " ] ";
     s.push_back(sil/photos.size());
+    cout << "total : " << s[s.size()-1] << endl;
     auto end = chrono::high_resolution_clock::now();
     auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
     cout << "Compution time: " << double(duration.count()/1e6) << " seconds" << endl;
