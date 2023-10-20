@@ -29,7 +29,7 @@ int main(int argc,char *argv[]){
     const string inputFile = (args.count("d")==1) ? args["d"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
     srand(time(NULL));
-    vector<vector<int>> photos=readInput(inputFile,5000);
+    vector<vector<int>> photos=readInput(inputFile,1000);
     vector<vector<int>> initCentroids=init(photos,K);
     vector<vector<double>> centroids(initCentroids.size());
     //cast centroids to double numbers
@@ -38,7 +38,10 @@ int main(int argc,char *argv[]){
             centroids[i].push_back((double)initCentroids[i][j]);
         }
     }
+    //keep copy for sillouette
+    vector<vector<double>> lshcentroids(centroids);
     cout << "finished init++"<< endl;
+    
     vector<vector<int>> loydsClusterAssignment(centroids.size());
     vector<vector<int>> lshClusterAssignment(centroids.size());
     vector<int> loydsBelongsTo(photos.size(),-1);
@@ -50,6 +53,18 @@ int main(int argc,char *argv[]){
     cout << "total: " << s[s.size()-1] << " ]" << endl;
 
     lshRange(photos,initCentroids,lshBelongsTo,lshClusterAssignment);
+    
+    vector<vector<double>> lshcentroids(initCentroids.size());
+    //cast centroids to double numbers
+    for (int i=0 ; i < initCentroids.size() ; i++){
+        for (int j = 0 ; j < initCentroids[0].size() ; j++){
+            lshcentroids[i].push_back((double)initCentroids[i][j]);
+        }
+    }
+    s = silhouette(photos,lshcentroids,lshClusterAssignment,lshBelongsTo);
+    cout << "sillouete [" ;
+    for (int i=0; i<s.size()-1 ; i++) cout << s[i] << ", ";
+    cout << "total: " << s[s.size()-1] << " ]" << endl;
 
     return 0;
 }
@@ -209,10 +224,12 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
 void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<vector<int>> &clusterAssignment){
     // find the min dist between 2 centroids 
     double minDist = -1.0;
+    double maxDist = -1.0;
     for (int i=0 ; i<centroids.size()-1 ; i++){
         for (int j=i+1 ; j<centroids.size() ; j++){
             double d = dist(centroids[i],centroids[j]);
             if ( minDist<0 || d<minDist ) minDist=d;
+            if ( maxDist<0 || d>maxDist ) maxDist=d;
         }
     }
     
@@ -240,8 +257,8 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
         }
     }
     cout << "finished populating bukcets\n";
-    int changes = 11;
-    while (changes>0){
+    int changes = INT32_MAX;
+    while (range < minDist || changes>0){
         auto start = chrono::high_resolution_clock::now();
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
@@ -263,10 +280,22 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
         cout << "Compution time: " << double(duration.count()/1e6) << " seconds";
         cout << changes << endl;
         range*=2;
+        if(range >= maxDist) break; //stop if range is getting too big
     }
-    //assign the rest points
+    //assign the points and fill in those that dont have a class
     for (int i=0;i<belongsTo.size();i++){
-        //clusterAssignment[]
+        if(belongsTo[i]<0){//if its not assigned
+            double minDist=dist(photos[i],centroids[0]);
+            belongsTo[i]=0;
+            for(int j=1;j<centroids.size();j++){
+                double d = dist(photos[i],centroids[j]);
+                if ( d < minDist ){
+                    minDist = d;
+                    belongsTo[i]=j;
+                }
+            }
+        }
+        clusterAssignment[belongsTo[i]].push_back(i);
     }
     //delete hash tables
     for (int i=0; i < L ; i++) {
