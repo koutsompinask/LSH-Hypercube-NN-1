@@ -30,18 +30,17 @@ int main(int argc,char *argv[]){
 
     vector<double> s;
     if (method.compare("CLASSIC")==0) {
-        //loyds
-        vector<vector<int>> loydsClusterAssignment(centroids.size());
+        vector<unordered_set<int>> loydsClusterAssignment(centroids.size());
         vector<int> loydsBelongsTo(photos.size(),-1);
         lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment);
         s = silhouette(photos,centroids,loydsClusterAssignment,loydsBelongsTo);
     } else if (method.compare("LSH")==0) {
-        vector<vector<int>> lshClusterAssignment(centroids.size());
+        vector<unordered_set<int>> lshClusterAssignment(centroids.size());
         vector<int> lshBelongsTo(photos.size(),-1);
         lshRange(photos,intCentroids,lshBelongsTo,lshClusterAssignment,L);
         s = silhouette(photos,centroids,lshClusterAssignment,lshBelongsTo);
     } else if (method.compare("HYPERCUBE")==0) {
-        vector<vector<int>> cubeClusterAssignment(centroids.size());
+        vector<unordered_set<int>> cubeClusterAssignment(centroids.size());
         vector<int> cubeBelongsTo(photos.size(),-1);
         cubeRange(photos,intCentroids,cubeBelongsTo,cubeClusterAssignment);
         s = silhouette(photos,centroids,cubeClusterAssignment,cubeBelongsTo);

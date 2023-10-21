@@ -51,11 +51,34 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
     return centroids;
 }
 
-void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<vector<int>> &clusterAssignment){
+void removePointFromCentroid(const vector<int> &photo,vector<double> &centroid,unordered_set<int> &clusterSet,const int index){
+    for (int i=0;i<photo.size();i++){
+        if (clusterSet.size()==1) {
+            centroid[i]=0;
+            clusterSet.erase(index);
+        } else {
+            centroid[i]*=clusterSet.size();
+            clusterSet.erase(index);
+            centroid[i]-=photo[i];
+            centroid[i]/=clusterSet.size();
+        }
+    }
+}
+
+void addPointToCentroid(const vector<int> &photo,vector<double> &centroid,unordered_set<int> &clusterSet,const int index){
+    for (int i=0;i<photo.size();i++){
+        centroid[i]*=clusterSet.size();
+        clusterSet.insert(index);
+        centroid[i]+=photo[i];
+        centroid[i]/=clusterSet.size();
+    }
+}
+
+void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<int>> &clusterAssignment){
     int maxIters = 100;
     int iters=0;
     int changes=11;
-    while(iters < maxIters && changes>0){
+    while(changes>0){
         //reset tables
         for (int i=0;i<centroids.size();i++){
             clusterAssignment[i].clear();
@@ -73,9 +96,14 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
                 }
             }
             //add element to cluster
-            clusterAssignment[cluster].push_back(i);
+            clusterAssignment[cluster].insert(i);
             //keep both directions of relation
             if (belongsTo[i]!=cluster){
+                // if (belongsTo[i]!=-1) {
+                //     removePointFromCentroid(photos[i],centroids[belongsTo[i]],clusterAssignment[belongsTo[i]],i);
+                //     clusterSizes[belongsTo[i]]--;
+                // }
+                // addPointToCentroid(photos[i],centroids[cluster],clusterAssignment[cluster],i);
                 belongsTo[i]=cluster;
                 changes++;
             }
@@ -85,10 +113,10 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
         for(int i=0;i<centroids.size();i++){ //for each centroid
             for (int k=0;k<centroids[i].size();k++) { //for each dimension
                 double x=0.0;
-                for (int index : clusterAssignment[i] ){ //for each element of cluster
+                for (int index : clusterAssignment[i] ){ //sum each element of cluster
                     x+=photos[index][k];
                 }
-                centroids[i][k] = x / (clusterAssignment[i].size());
+                centroids[i][k] = x / (clusterAssignment[i].size()); //div by size
             }
         }
         iters++;
@@ -100,7 +128,7 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
     }
 }
 
-void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<vector<int>> &clusterAssignment,const int L){
+void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int L){
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -176,7 +204,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
                 }
             }
         }
-        clusterAssignment[belongsTo[i]].push_back(i);
+        clusterAssignment[belongsTo[i]].insert(i);
     }
     //delete hash tables
     for (int i=0; i < L ; i++) {
@@ -184,7 +212,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
     }
 }
 
-void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<vector<int>> &clusterAssignment){
+void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment){
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -244,11 +272,11 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroid
                 }
             }
         }
-        clusterAssignment[belongsTo[i]].push_back(i);
+        clusterAssignment[belongsTo[i]].insert(i);
     }
 }
 
-vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector<double>> &centroids , const vector<vector<int>> &clusterAssignment,const vector<int> &belongsTo){
+vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector<double>> &centroids , const vector<unordered_set<int>> &clusterAssignment,const vector<int> &belongsTo){
     auto start = chrono::high_resolution_clock::now();
     double sil=0.0;
     vector<double> s(centroids.size(),0.0);
