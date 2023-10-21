@@ -56,7 +56,7 @@ int main(int argc, char* argv[]){
         priority_queue<PQObject> pq_real;
         vector<int> query=queries[k];
         cout << "Query: " << k <<endl;
-
+        indexes.clear();
         auto startLsh = chrono::high_resolution_clock::now();
         for(int i=0;i<L;i++){
             vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);

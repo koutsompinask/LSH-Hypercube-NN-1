@@ -3,9 +3,9 @@ CFLAG = -g
 SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp clustering.cpp
 OBJLSH = lsh.o hashtable.o helper.o
 OBJCUBE = cube.o hypercube.o helper.o 
-OBJCLSTR = clustering.o helper.o hashtable.o
-OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o clustering.o
-EX = lsh cube clustering
+OBJCLSTR = clustering.o helper.o hashtable.o hypercube.o clusteringMethods.o
+OBJ = lsh.o cube.o hypercube.o hashtable.o helper.o clustering.o clusteringMethods.o
+EX = lsh cube cluster
 
 all : $(EX)
 
@@ -15,7 +15,7 @@ lsh : $(OBJLSH)
 cube : $(OBJCUBE)
 	$(CC) $^ -o  $@
 
-clustering : $(OBJCLSTR)
+cluster : $(OBJCLSTR)
 	$(CC) $^ -o  $@
 
 lsh.o : lsh.cpp hashtable.o helper.o
@@ -33,8 +33,11 @@ hypercube.o : hypercube.cpp hypercube.h
 helper.o : helper.cpp helper.h
 	$(CC) -c helper.cpp $(CFLAG) -o helper.o
 
-clustering.o : clustering.cpp helper.o hashtable.o
+clustering.o : clustering.cpp helper.o clusteringMethods.o 
 	$(CC) -c clustering.cpp $(CFLAG) -o clustering.o
+
+clusteringMethods.o : clusteringMethods.cpp hashtable.o hypercube.o helper.o
+	$(CC) -c clusteringMethods.cpp $(CFLAG) -o clusteringMethods.o
 	
 clean:
 	rm -rf $(OBJ) $(EX)

@@ -45,8 +45,6 @@ int main(int argc, char* argv[]){
         hc.place(photos[i],i);
     }
 
-    unordered_set<int> indexes;//set for not storing same items multiple times
-
     cout << "finished training\n";
 
     for (int k=0;k<queries.size();k++){
@@ -59,11 +57,8 @@ int main(int argc, char* argv[]){
         vector<HCObject> bucket = hc.getBucket(query,PROBES,M);//only queries in probe;
         for (int j=0;j<bucket.size();j++){
             HCObject obj=bucket[j];
-            if (indexes.find(obj.index)==indexes.end()) {
-                PQObject pqo(dist(query,obj.p),obj.p,obj.index);
-                pq.push(pqo);
-                indexes.insert(obj.index);
-            }
+            PQObject pqo(dist(query,obj.p),obj.p,obj.index);
+            pq.push(pqo);
         }
         auto endLsh = chrono::high_resolution_clock::now();
         auto durationLsh = chrono::duration_cast<std::chrono::microseconds>(endLsh - startLsh);

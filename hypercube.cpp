@@ -83,10 +83,10 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
                 j++;
                 if (j==maxPoints) break;//end (enough points)
             }
-            if (j==maxPoints) break; //end (enough points or probes)
+            if (j==maxPoints) break; //end (enough points)
         }
         i++;
-        if (j==maxPoints) break; //end (enough points or probes)
+        if (j==maxPoints) break; //end (enough points)
     }
     return dataVector;
 }
