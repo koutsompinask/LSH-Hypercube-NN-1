@@ -61,11 +61,11 @@ void printCLuster(const vector<vector<double>> &centroids , vector<unordered_set
             if ((k+1)%28==0) cout << endl;
         }
         if (complete) {
-            cout << "{";
+            cout << "Image numbers :\n{";
             int k=1;
             for (int index:clusterAssignment[i]){
                 cout << index ;
-                if (k==clusterAssignment.size()) cout << " }" << endl;
+                if (k==clusterAssignment[i].size()) cout << " }" << endl;
                 else cout << " ,";
                 k++;
             }

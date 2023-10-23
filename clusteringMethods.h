@@ -3,8 +3,8 @@
 #include <iostream>
 #include <vector>
 #include <unordered_set>
+#include <map>
 using namespace std;
-
 
 map<string, int> getClusterConf(string filename);
 vector<vector<int>> init(vector<vector<int>> photos,int k);

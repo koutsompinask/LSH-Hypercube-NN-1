@@ -11,9 +11,8 @@ map<string, string> getArguments(int argc, char*argv[]){
     for (int i=1; i<argc; i++){
         string key=argv[i];
         if (key[0]!='-') continue; //not a flag
-        if (i+1>=argc) continue; //out of range
         key.erase(key.begin());
-        string value=argv[i+1];
+        string value= (i+1<argc) ? argv[i+1] : "";
         clArguments[key]=value;
     }
     return clArguments;

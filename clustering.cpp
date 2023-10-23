@@ -21,6 +21,7 @@ int main(int argc,char *argv[]){
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
     const string configFile = (args.count("c")==1) ? args["c"] : "cluster.conf";
     const bool complete = args.count("complete")==1;
+    const bool full = args.count("full")==1;
     map<string,int> confMap = getClusterConf(configFile);
     const int K = (confMap.count("K")==1) ? confMap["K"] : K_DEF;
     const int L = (confMap.count("L")==1) ? confMap["L"] : L_DEF;
@@ -38,7 +39,7 @@ int main(int argc,char *argv[]){
     }
 
     srand(time(NULL));
-    vector<vector<int>> photos=readInput(inputFile,5000);
+    vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,5000);
     vector<vector<int>> intCentroids=init(photos,K);
     vector<vector<double>> centroids(intCentroids.size());
     //cast centroids to double numbers
