@@ -34,9 +34,12 @@ class HashTable{
         vector<double> ts;
         const int K_DIM;
         uint g(vector<int> p);
+        uint g(vector<double> p);
     public:
         int hash(vector<int> p){return g(p)%TABLESIZE;};
+        int hash(vector<double> p){return g(p)%TABLESIZE;};
         vector<HTObject> getBucket(vector<int> p){return table[hash(p)];};
+        vector<HTObject> getBucket(vector<double> p){return table[hash(p)];};
         vector<HTObject> *getBucketPointer(vector<int> p){return &(table[hash(p)]);};
         uint id(vector<int> p){return g(p)%M_NUM;};
         HashTable(int K_DIM);

@@ -33,11 +33,13 @@ class HyperCube{
         vector<double> ts;
         const int D_DIM;
         int hash(vector<int> p);
+        int hash(vector<double> p);
         vector<int> getNprobes(int maxDif, string number,vector<int> vectorSoFar , int bitSoFar);
         vector<map<uint,int>> f;
     public:
         vector<HCObject> getBucket(vector<int> p){return table[hash(p)];};
         vector<HCObject> getBucket(vector<int> p,int probes,int maxPoints);
+        vector<HCObject> getBucket(vector<double> p,int probes,int maxPoints);
         HyperCube(int d);
         void place(vector<int> p,int index);
         void print();

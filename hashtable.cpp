@@ -33,6 +33,21 @@ uint HashTable::g(vector<int> p){
     return g;
 }
 
+uint HashTable::g(vector<double> p){
+    uint g=0;
+    for (int i=0;i<K_DIM;i++){ //for K h functions
+        double res=0.0;
+        //find p*v
+        for (int j=0;j<DIM;j++){ 
+            res+=(v_vects[i][j])*(p[j]);
+        }
+        //+t div w
+        uint h=unsigned(floor((res+ts[i])/WIN));
+        g+=h*rs[i];
+    }
+    return g;
+}
+
 void HashTable::place(vector<int> p,int index){
     uint id=this->g(p) % M_NUM;
     vector<int> p_place = p;

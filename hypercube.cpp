@@ -51,6 +51,27 @@ int HyperCube::hash(vector<int> p){
     return decimalValue;
 }
 
+int HyperCube::hash(vector<double> p){
+    char val[D_DIM+1];
+    for (int i=0;i<D_DIM;i++){ //for K h functions
+        double res=0.0;
+        //find p*v
+        for (int j=0;j<DIM;j++){ 
+            res+=(v_vects[i][j])*(p[j]);
+        }
+        //+t div w
+        uint h=unsigned(floor((res+ts[i])/WIN));
+        uint fVal;
+        if (f[i].count(h)==0) f[i][h]=rand()%2; // if (fi(hi(p))) isn't saved , save it
+        val[i]='0'+f[i][h];//0 or 1
+    }
+    val[D_DIM]='\0';
+    int decimalValue = strtol(val, NULL, 2);
+    //cout << val << " " << decimalValue;
+    return decimalValue;
+}
+
+
 void HyperCube::place(vector<int> p,int index){
     vector<int> p_place = p;
     HCObject ht(p_place,index);
@@ -87,6 +108,30 @@ vector<HCObject> HyperCube::getBucket(vector<int> p,int probes,int maxPoints){
         }
         i++;
         if (j==maxPoints) break; //end (enough points)
+    }
+    return dataVector;
+}
+
+vector<HCObject> HyperCube::getBucket(vector<double> p,int probes,int maxPoints){
+    int h=hash(p);
+    bitset<32> binary(h);
+    string number = binary.to_string().substr(32-D_DIM,32);//cut last D_DIM digits (=dimension of f)
+    vector<HCObject> dataVector = table[h];
+    int j=dataVector.size();//points in return vector so far
+    int i=1;//bit differences (start with 1)
+    while(i < D_DIM && i <= probes){//just make sure we dont get out of number bits range
+        vector<int> probesVector;
+        probesVector=getNprobes(i,number,probesVector,0);//get probes with i bits different
+        for (int n: probesVector){
+            for (HCObject hco : table[n]){
+                dataVector.push_back(hco);
+                j++;
+                if (j>=maxPoints) break;//end (enough points)
+            }
+            if (j>=maxPoints) break; //end (enough points)
+        }
+        i++;
+        if (j>=maxPoints) break; //end (enough points)
     }
     return dataVector;
 }

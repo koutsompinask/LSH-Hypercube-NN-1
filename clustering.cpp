@@ -4,8 +4,12 @@
 #include <bits/stdc++.h>
 #include "helper.h"
 #include "clusteringMethods.h"
-#define K 10
-#define L 5
+#define K_DEF 10
+#define L_DEF 3
+#define K_LSH_DEF 4
+#define M_DEF 10
+#define PROBES_DEF 2
+#define K_HCUBE_DEF 3
 
 using namespace std;
 
@@ -15,7 +19,15 @@ int main(int argc,char *argv[]){
     transform(method.begin(), method.end(), method.begin(), ::toupper);
     const string inputFile = (args.count("i")==1) ? args["i"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
+    const string configFile = (args.count("c")==1) ? args["c"] : "cluster.conf";
     const bool complete = args.count("complete")==1;
+    map<string,int> confMap = getClusterConf(configFile);
+    const int K = (confMap.count("K")==1) ? confMap["K"] : K_DEF;
+    const int L = (confMap.count("L")==1) ? confMap["L"] : L_DEF;
+    const int K_LSH = (confMap.count("K_LSH")==1) ? confMap["K_LSH"] : K_LSH_DEF;
+    const int K_HCUBE = (confMap.count("K_HCUBE")==1) ? confMap["K_HCUBE"] : K_HCUBE_DEF;
+    const int M = (confMap.count("M")==1) ? confMap["M"] : M_DEF;
+    const int PROBES = (confMap.count("PROBES")==1) ? confMap["PROBES"] : PROBES_DEF;
     srand(time(NULL));
     vector<vector<int>> photos=readInput(inputFile,5000);
     vector<vector<int>> intCentroids=init(photos,K);
@@ -37,12 +49,12 @@ int main(int argc,char *argv[]){
     } else if (method.compare("LSH")==0) {
         vector<unordered_set<int>> lshClusterAssignment(centroids.size());
         vector<int> lshBelongsTo(photos.size(),-1);
-        lshRange(photos,intCentroids,lshBelongsTo,lshClusterAssignment,L);
+        lshRange(photos,centroids,lshBelongsTo,lshClusterAssignment,K_LSH,L);
         s = silhouette(photos,centroids,lshClusterAssignment,lshBelongsTo);
     } else if (method.compare("HYPERCUBE")==0) {
         vector<unordered_set<int>> cubeClusterAssignment(centroids.size());
         vector<int> cubeBelongsTo(photos.size(),-1);
-        cubeRange(photos,intCentroids,cubeBelongsTo,cubeClusterAssignment);
+        cubeRange(photos,centroids,cubeBelongsTo,cubeClusterAssignment,K_HCUBE,M,PROBES);
         s = silhouette(photos,centroids,cubeClusterAssignment,cubeBelongsTo);
     } else {
         cout << "please give parameter -m [lsh,hypercube or classic]\n";

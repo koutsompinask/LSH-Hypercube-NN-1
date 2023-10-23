@@ -6,11 +6,49 @@
 #include <math.h>
 #include <unordered_set>
 #include <chrono>
+#include <fstream>
+#include <sstream>
 #include "helper.h"
 #include "hashtable.h"
 #include "hypercube.h"
 
 using namespace std;
+
+map<string, int> getClusterConf(string filename){
+    ifstream file(filename);
+    string line;
+    if (!file.is_open()) {
+        cerr << "Failed to open file: " << filename << endl;
+        exit(-1);
+    }
+
+    map<string,int> clusterConfMap;
+    while (getline(file,line)){
+        istringstream iss(line);//create string stream
+        string key;
+        int value;
+
+        if (!(iss >> key >> value)) { //this line parses the line of the file with 2 tokens (1 string 1 int)
+            cerr << "Failed to parse line: " << line << endl;
+            exit(-1);
+        }
+
+        if (key == "number_of_clusters:") {
+            clusterConfMap["K"]=value;
+        } else if (key == "number_of_vector_hash_tables:") {
+            clusterConfMap["L"]=value;
+        } else if (key == "number_of_vector_hash_functions:") {
+            clusterConfMap["K_LSH"]=value;
+        } else if (key == "max_number_M_hypercube:") {
+            clusterConfMap["M"]=value;
+        } else if (key == "number_of_hypercube_dimensions:") {
+            clusterConfMap["K_HCUBE"]=value;
+        } else if (key == "number_of_probes:") {
+            clusterConfMap["PROBES"]=value;
+        }
+    }
+    return clusterConfMap;
+}
 
 vector<vector<int>> init(vector<vector<int>> photos,int k){
     // initialize first centroid at random
@@ -52,13 +90,17 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
 }
 
 void removePointFromCentroid(const vector<int> &photo,vector<double> &centroid,unordered_set<int> &clusterSet,const int index){
-    for (int i=0;i<photo.size();i++){
-        if (clusterSet.size()==1) {
+    if (clusterSet.size()==1) {
+        for (int i=0;i<photo.size();i++){
             centroid[i]=0;
-            clusterSet.erase(index);
-        } else {
+        }
+        clusterSet.erase(index);
+    } else {
+        for (int i=0;i<photo.size();i++){
             centroid[i]*=clusterSet.size();
-            clusterSet.erase(index);
+        }
+        clusterSet.erase(index);
+        for (int i=0;i<photo.size();i++){
             centroid[i]-=photo[i];
             centroid[i]/=clusterSet.size();
         }
@@ -68,7 +110,9 @@ void removePointFromCentroid(const vector<int> &photo,vector<double> &centroid,u
 void addPointToCentroid(const vector<int> &photo,vector<double> &centroid,unordered_set<int> &clusterSet,const int index){
     for (int i=0;i<photo.size();i++){
         centroid[i]*=clusterSet.size();
-        clusterSet.insert(index);
+    }
+    clusterSet.insert(index);
+    for (int i=0;i<photo.size();i++){
         centroid[i]+=photo[i];
         centroid[i]/=clusterSet.size();
     }
@@ -80,9 +124,9 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
     int changes=11;
     while(changes>0){
         //reset tables
-        for (int i=0;i<centroids.size();i++){
-            clusterAssignment[i].clear();
-        }
+        // for (int i=0;i<centroids.size();i++){
+        //     clusterAssignment[i].clear();
+        // }
         changes=0;
         auto start = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){//for each photo
@@ -96,29 +140,28 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
                 }
             }
             //add element to cluster
-            clusterAssignment[cluster].insert(i);
+            //clusterAssignment[cluster].insert(i);
             //keep both directions of relation
             if (belongsTo[i]!=cluster){
-                // if (belongsTo[i]!=-1) {
-                //     removePointFromCentroid(photos[i],centroids[belongsTo[i]],clusterAssignment[belongsTo[i]],i);
-                //     clusterSizes[belongsTo[i]]--;
-                // }
-                // addPointToCentroid(photos[i],centroids[cluster],clusterAssignment[cluster],i);
+                if (belongsTo[i]!=-1) {
+                    removePointFromCentroid(photos[i],centroids[belongsTo[i]],clusterAssignment[belongsTo[i]],i);
+                }
+                addPointToCentroid(photos[i],centroids[cluster],clusterAssignment[cluster],i);
                 belongsTo[i]=cluster;
                 changes++;
             }
         }
         
         //update centroids
-        for(int i=0;i<centroids.size();i++){ //for each centroid
-            for (int k=0;k<centroids[i].size();k++) { //for each dimension
-                double x=0.0;
-                for (int index : clusterAssignment[i] ){ //sum each element of cluster
-                    x+=photos[index][k];
-                }
-                centroids[i][k] = x / (clusterAssignment[i].size()); //div by size
-            }
-        }
+        // for(int i=0;i<centroids.size();i++){ //for each centroid
+        //     for (int k=0;k<centroids[i].size();k++) { //for each dimension
+        //         double x=0.0;
+        //         for (int index : clusterAssignment[i] ){ //sum each element of cluster
+        //             x+=photos[index][k];
+        //         }
+        //         centroids[i][k] = x / (clusterAssignment[i].size()); //div by size
+        //     }
+        // }
         iters++;
         cout << "loop " << iters ;
         auto end = chrono::high_resolution_clock::now();
@@ -128,7 +171,7 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
     }
 }
 
-void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int L){
+void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int K_LSH,const int L){
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -143,7 +186,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
     double range = minDist/2;
     HashTable *ht[L];
     for (int i=0; i < L ; i++){
-        ht[i] = new HashTable(L);
+        ht[i] = new HashTable(K_LSH);
     }
     //populate hash tables
     for (int i=0; i<photos.size() ; i++){
@@ -152,23 +195,25 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
         }
     }
     vector<double> dCl(photos.size(),-1.0); //init distances
-    vector<vector<vector<HTObject>>> buckets(centroids.size(),vector<vector<HTObject>>(L)); //init and populate buckets
+    vector<vector<vector<HTObject>>> buckets(centroids.size(),vector<vector<HTObject>>(L)); //init buckets
     unordered_set<int> indexes;//dont store same objects multiple times in each bucket
-    for (int i=0; i < centroids.size() ; i++){
-        indexes.clear();
-        for (int j=0; j<L ; j++){
-            vector<HTObject> b = ht[j]->getBucket(centroids[i]);
-            for (int k=0; k < b.size() ; k++){
-                if(indexes.count(b[k].index)==0){
-                    HTObject cop(b[k].id,b[k].p,b[k].index);
-                    buckets[i][j].push_back(cop);
-                }
-            }
-        }
-    }
+    
     int changes = INT32_MAX;
     while (range < minDist || changes>0){
         auto start = chrono::high_resolution_clock::now();
+        for (int i=0; i < centroids.size() ; i++){//populate buckets
+            indexes.clear();
+            for (int j=0; j<L ; j++){
+                buckets[i][j].clear();
+                vector<HTObject> b = ht[j]->getBucket(centroids[i]);
+                for (int k=0; k < b.size() ; k++){
+                    if(indexes.count(b[k].index)==0){
+                        HTObject cop(b[k].id,b[k].p,b[k].index);
+                        buckets[i][j].push_back(cop);
+                    }
+                }
+            }
+        }
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
             for (int j=0; j<L ; j++){ //for each hash func
@@ -177,6 +222,11 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
                     double d = dist(obj.p,centroids[i]);
                     if (d > range) continue; //check range
                     if (d < dCl[obj.index] || dCl[obj.index]==-1.0){ //check if it belongs to other cluster
+                        if (belongsTo[obj.index]!=-1) {
+                            removePointFromCentroid(photos[obj.index],centroids[belongsTo[obj.index]],
+                                                    clusterAssignment[belongsTo[obj.index]],obj.index);
+                        }
+                        addPointToCentroid(photos[obj.index],centroids[i],clusterAssignment[i],obj.index);
                         belongsTo[obj.index] = i;
                         dCl[obj.index]=d;
                         changes++;
@@ -191,7 +241,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
         range*=2;
         if(range >= maxDist) break; //stop if range is getting too big
     }
-    //assign the points and fill in those that dont have a class
+    //assign the points that dont have a class
     for (int i=0;i<belongsTo.size();i++){
         if(belongsTo[i]<0){//if its not assigned
             double minDist=dist(photos[i],centroids[0]);
@@ -212,7 +262,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids
     }
 }
 
-void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment){
+void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int K_HCUBE,const int M,const int PROBES){
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -223,29 +273,32 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroid
             if ( maxDist<0 || d>maxDist ) maxDist=d;
         }
     }
-
-    int d=4;
     
     double range = minDist/2;
-    HyperCube hc(d);
+    HyperCube hc(K_HCUBE);
     for (int i=0;i<photos.size();i++){
         hc.place(photos[i],i);
     }
     vector<double> dCl(photos.size(),-1.0); //init distances
-    vector<vector<HCObject>> buckets(centroids.size()); //init and populate buckets
-    for (int i=0;i<centroids.size();i++){
-        buckets[i]=hc.getBucket(centroids[i],2,photos.size()/centroids.size());
-    }
+    vector<vector<HCObject>> buckets(centroids.size()); //init buckets
+    
     int changes = INT32_MAX;
     while (range < minDist || changes>0){
         auto start = chrono::high_resolution_clock::now();
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
+            buckets[i]=hc.getBucket(centroids[i],PROBES,M); //init its bucket
+            if(i==0) cout << buckets[i].size() << " " << M << endl;
             for (HCObject obj : (buckets[i])){ //for each object in it's bucket
                 if (belongsTo[obj.index]==i) continue; //check if it already is in cluster
                 double d = dist(obj.p,centroids[i]);
                 if (d > range) continue; //check range
                 if (d < dCl[obj.index] || dCl[obj.index]==-1.0){ //check if it belongs to other cluster
+                    if (belongsTo[obj.index]!=-1) {
+                        removePointFromCentroid(photos[obj.index],centroids[belongsTo[obj.index]],
+                                                clusterAssignment[belongsTo[obj.index]],obj.index);
+                    }
+                    addPointToCentroid(photos[obj.index],centroids[i],clusterAssignment[i],obj.index);
                     belongsTo[obj.index] = i;
                     dCl[obj.index]=d;
                     changes++;
@@ -271,8 +324,8 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<int>> &centroid
                     belongsTo[i]=j;
                 }
             }
+            clusterAssignment[belongsTo[i]].insert(i);
         }
-        clusterAssignment[belongsTo[i]].insert(i);
     }
 }
 
@@ -318,13 +371,12 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
         sil += b;
     }
     cout << "sillouete [" ;
-    for (int i=0; i<s.size()-1 ; i++) {
+    for (int i=0; i<s.size() ; i++) {
         s[i]/=clusterAssignment[i].size();
         cout << s[i] << ", ";
     }
-    cout << s[s.size()-1] << " ] ";
     s.push_back(sil/photos.size());
-    cout << "total : " << s[s.size()-1] << endl;
+    cout << "total : " << s[s.size()-1] << "]" << endl;
     auto end = chrono::high_resolution_clock::now();
     auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
     cout << "Compution time: " << double(duration.count()/1e6) << " seconds" << endl;
