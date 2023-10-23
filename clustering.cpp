@@ -28,6 +28,15 @@ int main(int argc,char *argv[]){
     const int K_HCUBE = (confMap.count("K_HCUBE")==1) ? confMap["K_HCUBE"] : K_HCUBE_DEF;
     const int M = (confMap.count("M")==1) ? confMap["M"] : M_DEF;
     const int PROBES = (confMap.count("PROBES")==1) ? confMap["PROBES"] : PROBES_DEF;
+
+    ofstream output ;
+    if (outputFile.compare("")!=0){
+        output=ofstream(outputFile);
+        if (output.is_open()) {
+            cout.rdbuf(output.rdbuf());
+        }
+    }
+
     srand(time(NULL));
     vector<vector<int>> photos=readInput(inputFile,5000);
     vector<vector<int>> intCentroids=init(photos,K);
@@ -44,20 +53,21 @@ int main(int argc,char *argv[]){
     if (method.compare("CLASSIC")==0) {
         vector<unordered_set<int>> loydsClusterAssignment(centroids.size());
         vector<int> loydsBelongsTo(photos.size(),-1);
-        lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment);
+        lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment,complete);
         s = silhouette(photos,centroids,loydsClusterAssignment,loydsBelongsTo);
     } else if (method.compare("LSH")==0) {
         vector<unordered_set<int>> lshClusterAssignment(centroids.size());
         vector<int> lshBelongsTo(photos.size(),-1);
-        lshRange(photos,centroids,lshBelongsTo,lshClusterAssignment,K_LSH,L);
+        lshRange(photos,centroids,lshBelongsTo,lshClusterAssignment,K_LSH,L,complete);
         s = silhouette(photos,centroids,lshClusterAssignment,lshBelongsTo);
     } else if (method.compare("HYPERCUBE")==0) {
         vector<unordered_set<int>> cubeClusterAssignment(centroids.size());
         vector<int> cubeBelongsTo(photos.size(),-1);
-        cubeRange(photos,centroids,cubeBelongsTo,cubeClusterAssignment,K_HCUBE,M,PROBES);
+        cubeRange(photos,centroids,cubeBelongsTo,cubeClusterAssignment,K_HCUBE,M,PROBES,complete);
         s = silhouette(photos,centroids,cubeClusterAssignment,cubeBelongsTo);
     } else {
         cout << "please give parameter -m [lsh,hypercube or classic]\n";
     }
+    if (output.is_open()) output.close();
     return 0;
 }

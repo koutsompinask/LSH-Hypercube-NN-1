@@ -50,6 +50,30 @@ map<string, int> getClusterConf(string filename){
     return clusterConfMap;
 }
 
+void printCLuster(const vector<vector<double>> &centroids , vector<unordered_set<int>> &clusterAssignment , bool complete){
+    for (int i=0; i < centroids.size() ; i++){
+        cout << "CLUSTER-" << i+1 ;
+        cout << ": size :" << clusterAssignment[i].size() << endl;
+        cout << "centroid : " << endl;
+        //print centroid
+        for (int k=0 ; k<centroids[i].size() ; k++){
+            cout << centroids[i][k] << " ";
+            if ((k+1)%28==0) cout << endl;
+        }
+        if (complete) {
+            cout << "{";
+            int k=1;
+            for (int index:clusterAssignment[i]){
+                cout << index ;
+                if (k==clusterAssignment.size()) cout << " }" << endl;
+                else cout << " ,";
+                k++;
+            }
+        }
+        cout << endl;
+    }
+}
+
 vector<vector<int>> init(vector<vector<int>> photos,int k){
     // initialize first centroid at random
     vector<vector<int>> centroids;
@@ -118,10 +142,11 @@ void addPointToCentroid(const vector<int> &photo,vector<double> &centroid,unorde
     }
 }
 
-void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<int>> &clusterAssignment){
+void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<int>> &clusterAssignment,bool complete){
     int maxIters = 100;
     int iters=0;
-    int changes=11;
+    int changes=INT32_MAX;
+    auto startCluster = chrono::high_resolution_clock::now();
     while(changes>0){
         //reset tables
         // for (int i=0;i<centroids.size();i++){
@@ -169,9 +194,15 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
         cout << " changes " << changes ;
         cout << " time: " << double(duration.count()/1e6) << " seconds" << endl;
     }
+    auto endCluster = chrono::high_resolution_clock::now();
+    auto duration = chrono::duration_cast<std::chrono::microseconds>(endCluster - startCluster);
+    printCLuster(centroids,clusterAssignment,complete);
+    cout << "clustering time: " << double(duration.count()/1e6) << " seconds" << endl;
 }
 
-void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int K_LSH,const int L){
+void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,
+                vector<unordered_set<int>> &clusterAssignment,const int K_LSH,const int L,bool complete){
+    auto startCluster = chrono::high_resolution_clock::now();
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -256,13 +287,19 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
         }
         clusterAssignment[belongsTo[i]].insert(i);
     }
+    auto endCluster = chrono::high_resolution_clock::now();
+    auto duration = chrono::duration_cast<std::chrono::microseconds>(endCluster - startCluster);
+    printCLuster(centroids,clusterAssignment,complete);
+    cout << "clustering time: " << double(duration.count()/1e6) << " seconds" << endl;
     //delete hash tables
     for (int i=0; i < L ; i++) {
         delete(ht[i]);
     }
 }
 
-void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,vector<unordered_set<int>> &clusterAssignment,const int K_HCUBE,const int M,const int PROBES){
+void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,
+                vector<unordered_set<int>> &clusterAssignment,const int K_HCUBE,const int M,const int PROBES,bool complete){
+    auto startCluster = chrono::high_resolution_clock::now();
     // find the min dist between 2 centroids 
     double minDist = -1.0;
     double maxDist = -1.0;
@@ -327,6 +364,10 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
             clusterAssignment[belongsTo[i]].insert(i);
         }
     }
+    auto endCluster = chrono::high_resolution_clock::now();
+    auto duration = chrono::duration_cast<std::chrono::microseconds>(endCluster - startCluster);
+    printCLuster(centroids,clusterAssignment,complete);
+    cout << "clustering time: " << double(duration.count()/1e6) << " seconds" << endl;
 }
 
 vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector<double>> &centroids , const vector<unordered_set<int>> &clusterAssignment,const vector<int> &belongsTo){
