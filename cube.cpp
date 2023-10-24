@@ -55,7 +55,6 @@ int main(int argc, char* argv[]){
 
         auto startLsh = chrono::high_resolution_clock::now();
         vector<HCObject> bucket = hc.getBucket(query,PROBES,M);//only queries in probe;
-        cout << bucket.size() << " " << PROBES << " " << M << endl;
         for (int j=0;j<bucket.size();j++){
             HCObject obj=bucket[j];
             PQObject pqo(dist(query,obj.p),obj.p,obj.index);

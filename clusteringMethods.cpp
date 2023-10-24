@@ -237,7 +237,6 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
                     }
                 }
             }
-            cout << indexes.size()<< " ";
         }
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
@@ -264,7 +263,6 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
         auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
         iters++;
         range*=2;
-        cout << "\nchanges" << changes << endl;
     }
     //assign the points that dont have a class
     for (int i=0;i<belongsTo.size();i++){
@@ -327,9 +325,6 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
                 double d = dist(obj.p,centroids[i]);
                 if (d > range) continue; //check range
                 if (d < dCl[obj.index] || dCl[obj.index]==-1.0){ //check if it belongs to other cluster
-                    // if(belongsTo[obj.index]>=0) removePointFromCentroid(photos[obj.index],centroids[belongsTo[obj.index]],clusterAssignment[belongsTo[obj.index]],obj.index);
-                    // addPointToCentroid(photos[obj.index],centroids[i],clusterAssignment[i],obj.index);
-                    // changes++;
                     belongsTo[obj.index] = i;
                     dCl[obj.index]=d;
                 }
@@ -358,7 +353,6 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
                     belongsTo[i]=j;
                 }
             }
-            //clusterAssignment[belongsTo[i]].insert(i);
             addPointToCentroid(photos[i],centroids[belongsTo[i]],clusterAssignment[belongsTo[i]],i);
         }
     }
