@@ -15,7 +15,7 @@ using namespace std;
 
 int main(int argc,char *argv[]){
     map<string,string> args=getArguments(argc,argv);
-    string method = (args.count("m")==1) ? args["m"] : "LSH";
+    string method = (args.count("m")==1) ? args["m"] : "CLASSIC";
     transform(method.begin(), method.end(), method.begin(), ::toupper);
     const string inputFile = (args.count("i")==1) ? args["i"] : "input.dat";
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
