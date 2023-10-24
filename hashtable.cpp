@@ -1,19 +1,19 @@
 #include "hashtable.h"
 #include <cstdlib>
 
-HashTable::HashTable(int K_DIM) :K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
+HashTable::HashTable(int K_DIM,int TABLESIZE) :TABLESIZE(TABLESIZE),K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
     //init distributions
     random_device rd;
     mt19937 generator(rd());
     normal_distribution<double> dist(0.0, 1.0);
-    uniform_int_distribution<uint> r_dist(0.0,UINT32_MAX);
-    uniform_int_distribution<uint> t_dist(0.0,WIN*10);
+    uniform_int_distribution<uint> r_dist(1,WIN);
+    uniform_int_distribution<uint> t_dist(0,WIN*10);
 
     for (int i = 0 ; i < K_DIM ; i++){
         rs[i]=r_dist(generator); //generate r per h function
         ts[i]=double(t_dist(generator)/10.0); //generate t per h function 
         for (int j = 0 ; j < DIM ; j++){
-            v_vects[i][j] = abs(dist(generator)); //create K vectors v (dimension d) for each h function as a K*D array
+            v_vects[i][j] = dist(generator); //create K vectors v (dimension d) for each h function as a K*D array
         }
     }
 }

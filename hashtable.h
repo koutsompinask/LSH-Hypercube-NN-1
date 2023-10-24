@@ -5,7 +5,6 @@
 #include <vector>
 #include <random>
 #define DIM 784
-#define TABLESIZE 10 //26 //n/32
 #define WIN 1000
 #define M_NUM 0xFFFA
 using namespace std;
@@ -33,6 +32,7 @@ class HashTable{
         vector<uint> rs;
         vector<double> ts;
         const int K_DIM;
+        const int TABLESIZE;
         uint g(vector<int> p);
         uint g(vector<double> p);
     public:
@@ -42,7 +42,7 @@ class HashTable{
         vector<HTObject> getBucket(vector<double> p){return table[hash(p)];};
         vector<HTObject> *getBucketPointer(vector<int> p){return &(table[hash(p)]);};
         uint id(vector<int> p){return g(p)%M_NUM;};
-        HashTable(int K_DIM);
+        HashTable(int K_DIM,int TABLESIZE);
         void place(vector<int> p,int index);
         void print();
 };

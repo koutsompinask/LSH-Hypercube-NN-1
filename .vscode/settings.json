@@ -4,6 +4,7 @@
         "cstddef": "cpp",
         "iosfwd": "cpp",
         "ostream": "cpp",
-        "random": "cpp"
+        "random": "cpp",
+        "chrono": "cpp"
     }
 }

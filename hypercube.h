@@ -6,7 +6,7 @@
 #include <random>
 #include <map>
 #define DIM 784
-#define WIN 1000
+#define HP_WIN 1000
 #define M_NUM 0xFFFA
 using namespace std;
 

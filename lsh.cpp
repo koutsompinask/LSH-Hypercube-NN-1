@@ -34,12 +34,12 @@ int main(int argc, char* argv[]){
         }
     }
 
-    HashTable *ht[L];
-    for (int i=0; i < L ; i++){
-        ht[i] = new HashTable(K_DIM);
-    }
     vector<vector<int>> photos=readInput(inputFile);  
     vector<vector<int>> queries = readQuery(queryFile,10); 
+    HashTable *ht[L];
+    for (int i=0; i < L ; i++){
+        ht[i] = new HashTable(K_DIM,photos.size()/128);
+    }
 
     for (int i=0;i<photos.size();i++){
         for (int j=0; j<L ;j++ ){

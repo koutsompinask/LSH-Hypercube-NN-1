@@ -207,7 +207,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
     double range = minDist/2;
     HashTable *ht[L];
     for (int i=0; i < L ; i++){
-        ht[i] = new HashTable(K_LSH);
+        ht[i] = new HashTable(K_LSH,photos.size()/8);
     }
     //populate hash tables
     for (int i=0; i<photos.size() ; i++){
@@ -222,7 +222,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
     
     int changes = INT32_MAX;
     int iters=1;
-    while (changes>0){
+    while (iters < 5 || changes > 0){
         auto start = chrono::high_resolution_clock::now();
         for (int i=0; i < centroids.size() ; i++){//populate buckets
             indexes.clear();
@@ -233,9 +233,11 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
                     if(indexes.count(b[k].index)==0){
                         HTObject cop(b[k].id,b[k].p,b[k].index);
                         buckets[i][j].push_back(cop);
+                        indexes.insert(b[k].index);
                     }
                 }
             }
+            cout << indexes.size()<< " ";
         }
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
@@ -260,12 +262,9 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
         }
         auto end = chrono::high_resolution_clock::now();
         auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
-        cout << "Loop " << iters << " Compution time: " << double(duration.count()/1e6) << " seconds ";
-        cout << "Changes:" << changes << endl;
         iters++;
         range*=2;
-        //avoid range becoming too big
-        if(range > maxDist) break;
+        cout << "\nchanges" << changes << endl;
     }
     //assign the points that dont have a class
     for (int i=0;i<belongsTo.size();i++){
@@ -317,7 +316,8 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
     
     int changes = INT32_MAX;
     int iters=1;
-    while (changes>0){
+    bool last=false;
+    while (iters < 5 || changes > 0){
         auto start = chrono::high_resolution_clock::now();
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
@@ -343,11 +343,8 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
         }
         auto end = chrono::high_resolution_clock::now();
         auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
-        cout << "Loop " << iters << " Compution time: " << double(duration.count()/1e6) << " seconds ";
-        cout << "Changes:" << changes << endl;
         iters++;
         range*=2;
-        if(range >= maxDist) break; //stop if range is getting too big
     }
     //assign the points and fill in those that dont have a class
     for (int i=0;i<belongsTo.size();i++){

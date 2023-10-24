@@ -22,13 +22,13 @@ HyperCube::HyperCube(int D_DIM) :D_DIM(D_DIM),v_vects(D_DIM, vector<double>(DIM)
     mt19937 generator(rd());
     normal_distribution<double> dist(0.0, 1.0);
     uniform_int_distribution<uint> r_dist(0.0,UINT32_MAX);
-    uniform_int_distribution<uint> t_dist(0.0,WIN*10);
+    uniform_int_distribution<uint> t_dist(0.0,HP_WIN*10);
 
     for (int i = 0 ; i < D_DIM ; i++){
         rs[i]=r_dist(generator); //generate r per h function
         ts[i]=double(t_dist(generator)/10.0); //generate t per h function 
         for (int j = 0 ; j < DIM ; j++){
-            v_vects[i][j] = abs(dist(generator)); //create K vectors v (dimension d) for each h function as a K*D array
+            v_vects[i][j] = dist(generator); //create K vectors v (dimension d) for each h function as a K*D array
         }
     }
 }
@@ -42,7 +42,7 @@ int HyperCube::hash(vector<int> p){
             res+=(v_vects[i][j])*(p[j]);
         }
         //+t div w
-        uint h=unsigned(floor((res+ts[i])/WIN));
+        uint h=unsigned(floor((res+ts[i])/HP_WIN));
         uint fVal;
         if (f[i].count(h)==0) f[i][h]=rand()%2; // if (fi(hi(p))) isn't saved , save it
         val[i]='0'+f[i][h];//0 or 1
@@ -62,7 +62,7 @@ int HyperCube::hash(vector<double> p){
             res+=(v_vects[i][j])*(p[j]);
         }
         //+t div w
-        uint h=unsigned(floor((res+ts[i])/WIN));
+        uint h=unsigned(floor((res+ts[i])/HP_WIN));
         uint fVal;
         if (f[i].count(h)==0) f[i][h]=rand()%2; // if (fi(hi(p))) isn't saved , save it
         val[i]='0'+f[i][h];//0 or 1

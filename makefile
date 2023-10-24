@@ -1,5 +1,5 @@
 CC = g++
-CFLAG = -g
+CFLAG = -g -O2
 SRC = lsh.cpp hashtable.cpp helper.cpp hypercube.cpp clustering.cpp
 OBJLSH = lsh.o hashtable.o helper.o
 OBJCUBE = cube.o hypercube.o helper.o 
