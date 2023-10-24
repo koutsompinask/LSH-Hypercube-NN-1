@@ -21,8 +21,8 @@ HyperCube::HyperCube(int D_DIM) :D_DIM(D_DIM),v_vects(D_DIM, vector<double>(DIM)
     random_device rd;
     mt19937 generator(rd());
     normal_distribution<double> dist(0.0, 1.0);
-    uniform_int_distribution<uint> r_dist(0.0,UINT32_MAX);
-    uniform_int_distribution<uint> t_dist(0.0,HP_WIN*10);
+    uniform_int_distribution<uint> r_dist(1,HP_WIN*5);
+    uniform_int_distribution<uint> t_dist(0,HP_WIN*10);
 
     for (int i = 0 ; i < D_DIM ; i++){
         rs[i]=r_dist(generator); //generate r per h function
@@ -49,7 +49,6 @@ int HyperCube::hash(vector<int> p){
     }
     val[D_DIM]='\0';
     int decimalValue = strtol(val, NULL, 2);
-    //cout << val << " " << decimalValue;
     return decimalValue;
 }
 
@@ -69,7 +68,6 @@ int HyperCube::hash(vector<double> p){
     }
     val[D_DIM]='\0';
     int decimalValue = strtol(val, NULL, 2);
-    //cout << val << " " << decimalValue;
     return decimalValue;
 }
 

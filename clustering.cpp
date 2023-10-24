@@ -39,7 +39,7 @@ int main(int argc,char *argv[]){
     }
 
     srand(time(NULL));
-    vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,5000);
+    vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,1000);
     vector<vector<int>> intCentroids=init(photos,K);
     vector<vector<double>> centroids(intCentroids.size());
     //cast centroids to double numbers
