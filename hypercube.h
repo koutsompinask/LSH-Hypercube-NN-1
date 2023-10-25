@@ -7,7 +7,7 @@
 #include <map>
 #define DIM 784
 #define HP_WIN 4000
-#define M_NUM 0xFFFA
+#define M_NUM 0xFFA
 using namespace std;
 
 class HCObject{
@@ -35,10 +35,10 @@ class HyperCube{
         int hash(vector<double> p);
         vector<int> getNprobes(int maxDif, string number,vector<int> vectorSoFar , int bitSoFar);
         vector<map<uint,int>> f;
+        vector<HCObject> getBucketHelper(int h,int probes,int maxPoints);
     public:
-        vector<HCObject> getBucket(vector<int> p){return table[hash(p)];};
-        vector<HCObject> getBucket(vector<int> p,int probes,int maxPoints);
-        vector<HCObject> getBucket(vector<double> p,int probes,int maxPoints);
+        vector<HCObject> getBucket(vector<int> p,int probes,int maxPoints){return getBucketHelper(hash(p),probes,maxPoints);}; //call helper function both for int and doubles
+        vector<HCObject> getBucket(vector<double> p,int probes,int maxPoints){return getBucketHelper(hash(p),probes,maxPoints);};
         HyperCube(int d);
         void place(vector<int> p,int index);
         void print();

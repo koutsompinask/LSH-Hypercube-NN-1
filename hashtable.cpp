@@ -1,6 +1,7 @@
 #include "hashtable.h"
 #include <cstdlib>
 
+//constructor init parameters
 HashTable::HashTable(int K_DIM,int TABLESIZE) :TABLESIZE(TABLESIZE),K_DIM(K_DIM),v_vects(K_DIM, vector<double>(DIM)),rs(K_DIM),ts(K_DIM),table(TABLESIZE){
     //init distributions
     random_device rd;
@@ -18,7 +19,7 @@ HashTable::HashTable(int K_DIM,int TABLESIZE) :TABLESIZE(TABLESIZE),K_DIM(K_DIM)
     }
 }
 
-uint HashTable::g(vector<int> p){
+uint HashTable::g(vector<int> p){ //g computation for int vectors
     uint g=0;
     for (int i=0;i<K_DIM;i++){ //for K h functions
         double res=0.0;
@@ -27,13 +28,13 @@ uint HashTable::g(vector<int> p){
             res+=(v_vects[i][j])*(p[j]);
         }
         //+t div w
-        uint h=unsigned(floor((res+ts[i])/WIN));
+        uint h=unsigned(floor((res+ts[i])/WIN)); //cast to unsigned to get only positive hash values
         g+=h*rs[i];
     }
     return g;
 }
 
-uint HashTable::g(vector<double> p){
+uint HashTable::g(vector<double> p){ //g computation for double vectors
     uint g=0;
     for (int i=0;i<K_DIM;i++){ //for K h functions
         double res=0.0;
@@ -49,7 +50,7 @@ uint HashTable::g(vector<double> p){
 }
 
 void HashTable::place(vector<int> p,int index){
-    uint id=this->g(p) % M_NUM;
+    uint id=this->g(p) % M_NUM; //store id
     vector<int> p_place = p;
     HTObject ht(id,p_place,index);
     this->table[id % TABLESIZE].push_back(ht);

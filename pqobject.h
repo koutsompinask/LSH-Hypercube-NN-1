@@ -7,6 +7,7 @@
 
 using namespace std;
 
+//pq object to store objects in primary queue and compare them based on dist
 class PQObject{
     private:
         double distance;

@@ -18,6 +18,7 @@ using namespace std;
 #include "pqobject.h"
 
 int main(int argc, char* argv[]){
+    //read args
     map<string,string> args=getArguments(argc,argv);
     const int D = (args.count("k")==1) ? stoi(args["k"]) : D_DEF;
     const int M = (args.count("M")==1) ? stoi(args["M"]) : M_DEF;
@@ -30,17 +31,20 @@ int main(int argc, char* argv[]){
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
 
     ofstream output ;
-    if (outputFile.compare("")!=0){
+    //open output file if -o given
+    if (args.count("o")==1){
         output=ofstream(outputFile);
         if (output.is_open()) {
             cout.rdbuf(output.rdbuf());
         }
     }
 
+    //init cube
     HyperCube hc(D);
     vector<vector<int>> photos=readInput(inputFile);  
     vector<vector<int>> queries = readQuery(queryFile,10); 
 
+    //place data objects
     for (int i=0;i<photos.size();i++){
         hc.place(photos[i],i);
     }
@@ -48,30 +52,31 @@ int main(int argc, char* argv[]){
     cout << "finished training\n";
 
     for (int k=0;k<queries.size();k++){
+        //2 priority queues for storing objects and distances 
+        //one for heuristic search and one for brute force
         priority_queue<PQObject> pq;
         priority_queue<PQObject> pq_real;
         vector<int> query=queries[k];
         cout << "Query: " << k <<endl;
 
         auto startLsh = chrono::high_resolution_clock::now();
-        vector<HCObject> bucket = hc.getBucket(query,PROBES,M);//only queries in probe;
-        for (int j=0;j<bucket.size();j++){
-            HCObject obj=bucket[j];
-            PQObject pqo(dist(query,obj.p),obj.p,obj.index);
+        vector<HCObject> bucket = hc.getBucket(query,PROBES,M); //get bucket
+        for (HCObject obj:bucket){//for each object in same bucket
+            PQObject pqo(dist(query,obj.p),obj.p,obj.index); //create and push priority queue object
             pq.push(pqo);
         }
         auto endLsh = chrono::high_resolution_clock::now();
         auto durationLsh = chrono::duration_cast<std::chrono::microseconds>(endLsh - startLsh);
 
         auto startTrue = chrono::high_resolution_clock::now();
-        for (int i=0;i<photos.size();i++){
-            vector<int> obj=photos[i];
-            PQObject pqo(dist(query,obj),obj,i);
+        for (int i=0;i<photos.size();i++){ //for every photo
+            PQObject pqo(dist(query,photos[i]),photos[i],i);
             pq_real.push(pqo);
         }
         auto endTrue = chrono::high_resolution_clock::now();
         auto durationTrue = chrono::duration_cast<std::chrono::microseconds>(endTrue - startTrue);
 
+        //print reesults
         int i = 0;
         while (!pq.empty() && i< K_N ){
             PQObject pqo = pq.top();
@@ -88,14 +93,13 @@ int main(int argc, char* argv[]){
 
         cout << "Range Search :\n";
         int l=0;
-        for (int j=0;j<bucket.size();j++){
-            HCObject obj=bucket[j];
+        for (HCObject obj:bucket){ //bucket retrieved earlier
             double d = dist(obj.p,query);
             if (d < R) {
                 cout << "Index " << obj.index << " distance " << d << endl;
                 l++;
             }
-            if (l>=20) break;
+            if (l>=20) break; //if enough points printed , break
         }
         cout << endl;
         fflush(stdout);

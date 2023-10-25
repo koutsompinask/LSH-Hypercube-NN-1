@@ -5,6 +5,7 @@
         "iosfwd": "cpp",
         "ostream": "cpp",
         "random": "cpp",
-        "chrono": "cpp"
+        "chrono": "cpp",
+        "vector": "cpp"
     }
 }

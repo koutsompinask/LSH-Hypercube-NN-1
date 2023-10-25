@@ -16,6 +16,7 @@ using namespace std;
 #include "pqobject.h"
 
 int main(int argc, char* argv[]){
+    //read args
     map<string,string> args=getArguments(argc,argv);
     const int L = (args.count("L")==1) ? stoi(args["L"]) : L_DEF;
     const int K_DIM = (args.count("k")==1) ? stoi(args["k"]) : K_DIM_DEF;
@@ -27,7 +28,7 @@ int main(int argc, char* argv[]){
     const string outputFile = (args.count("o")==1) ? args["o"] : "";
 
     ofstream output ;
-    if (outputFile.compare("")!=0){
+    if (args.count("o")==1){
         output=ofstream(outputFile);
         if (output.is_open()) {
             cout.rdbuf(output.rdbuf());
@@ -59,10 +60,8 @@ int main(int argc, char* argv[]){
         indexes.clear();
         auto startLsh = chrono::high_resolution_clock::now();
         for(int i=0;i<L;i++){
-            vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);
             uint id = ht[i]->id(query);
-            for (int j=0;j<bucket.size();j++){
-                HTObject obj=bucket[j];
+            for (HTObject obj : ht[i]->getBucket(query)){ //for each object in bucket
                 if (indexes.find(obj.index)==indexes.end() && (skipId || obj.id==id)) {//only check for id if -id is given
                     PQObject pqo(dist(query,obj.p),obj.p,obj.index);
                     pq.push(pqo);
@@ -82,6 +81,7 @@ int main(int argc, char* argv[]){
         auto endTrue = chrono::high_resolution_clock::now();
         auto durationTrue = chrono::duration_cast<std::chrono::microseconds>(endTrue - startTrue);
 
+        //print data
         int i = 0;
         while (!pq.empty() && i< K_N ){
             PQObject pqo = pq.top();
@@ -99,11 +99,9 @@ int main(int argc, char* argv[]){
         cout << "Range Search :\n";
         int l=0;
         for(int i=0;i<L;i++){
-            vector<HTObject> bucket = ht[i]->getBucket(query);//only queries in bucket (LSH);
-            for (int j=0;j<bucket.size();j++){
-                HTObject obj=bucket[j];
+            for (HTObject obj:ht[i]->getBucket(query)){ // for each object in bucket
                 double d = dist(obj.p,query);
-                if (d < R) {
+                if (d < R) { //check range
                     cout << "Index " << obj.index << " distance " << d << endl;
                     l++;
                 }

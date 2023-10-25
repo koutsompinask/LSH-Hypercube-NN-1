@@ -14,6 +14,7 @@
 using namespace std;
 
 int main(int argc,char *argv[]){
+    //read arguments and assign given values
     map<string,string> args=getArguments(argc,argv);
     string method = (args.count("m")==1) ? args["m"] : "CLASSIC";
     transform(method.begin(), method.end(), method.begin(), ::toupper);
@@ -22,6 +23,7 @@ int main(int argc,char *argv[]){
     const string configFile = (args.count("c")==1) ? args["c"] : "cluster.conf";
     const bool complete = args.count("complete")==1;
     const bool full = args.count("full")==1;
+    //read config properties
     map<string,int> confMap = getClusterConf(configFile);
     const int K = (confMap.count("K")==1) ? confMap["K"] : K_DEF;
     const int L = (confMap.count("L")==1) ? confMap["L"] : L_DEF;
@@ -29,19 +31,20 @@ int main(int argc,char *argv[]){
     const int K_HCUBE = (confMap.count("K_HCUBE")==1) ? confMap["K_HCUBE"] : K_HCUBE_DEF;
     const int M = (confMap.count("M")==1) ? confMap["M"] : M_DEF;
     const int PROBES = (confMap.count("PROBES")==1) ? confMap["PROBES"] : PROBES_DEF;
-
+    
+    //open output if -o given 
     ofstream output ;
-    if (outputFile.compare("")!=0){
+    if (args.count("o")==1){
         output=ofstream(outputFile);
         if (output.is_open()) {
             cout.rdbuf(output.rdbuf());
         }
     }
 
-    srand(time(NULL));
-    vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,1000);
-    vector<vector<int>> intCentroids=init(photos,K);
-    vector<vector<double>> centroids(intCentroids.size());
+    srand(time(NULL));//seed for rand
+    vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,1000);//read part of input file (to slow with whole dataset)
+    vector<vector<int>> intCentroids=init(photos,K); //init++
+    vector<vector<double>> centroids(intCentroids.size()); 
     //cast centroids to double numbers
     for (int i=0 ; i < intCentroids.size() ; i++){
         for (int j = 0 ; j < intCentroids[0].size() ; j++){
@@ -50,25 +53,20 @@ int main(int argc,char *argv[]){
     }
     cout << "finished init++"<< endl;
 
-    vector<double> s;
+    vector<unordered_set<int>> clusterAssignment(centroids.size());
+    vector<int> belongsTo(photos.size(),-1);
+    //call clustering algorithm based on -m parameter
     if (method.compare("CLASSIC")==0) {
-        vector<unordered_set<int>> loydsClusterAssignment(centroids.size());
-        vector<int> loydsBelongsTo(photos.size(),-1);
-        lloyds(photos,centroids,loydsBelongsTo,loydsClusterAssignment,complete);
-        s = silhouette(photos,centroids,loydsClusterAssignment,loydsBelongsTo);
+        lloyds(photos,centroids,belongsTo,clusterAssignment,complete);
     } else if (method.compare("LSH")==0) {
-        vector<unordered_set<int>> lshClusterAssignment(centroids.size());
-        vector<int> lshBelongsTo(photos.size(),-1);
-        lshRange(photos,centroids,lshBelongsTo,lshClusterAssignment,K_LSH,L,complete);
-        s = silhouette(photos,centroids,lshClusterAssignment,lshBelongsTo);
+        lshRange(photos,centroids,belongsTo,clusterAssignment,K_LSH,L,complete);
     } else if (method.compare("HYPERCUBE")==0) {
-        vector<unordered_set<int>> cubeClusterAssignment(centroids.size());
-        vector<int> cubeBelongsTo(photos.size(),-1);
-        cubeRange(photos,centroids,cubeBelongsTo,cubeClusterAssignment,K_HCUBE,M,PROBES,complete);
-        s = silhouette(photos,centroids,cubeClusterAssignment,cubeBelongsTo);
+        cubeRange(photos,centroids,belongsTo,clusterAssignment,K_HCUBE,M,PROBES,complete);
     } else {
-        cout << "please give parameter -m [lsh,hypercube or classic]\n";
+        cout << "please give parameter -m [lsh,hypercube or classic]\n"; //wrong method given
+        exit(-1);
     }
+    vector<double> s = silhouette(photos,centroids,clusterAssignment,belongsTo);
     if (output.is_open()) output.close();
     return 0;
 }
