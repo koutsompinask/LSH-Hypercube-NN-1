@@ -157,13 +157,13 @@ void addPointToCentroid(const vector<int> &photo,vector<double> &centroid,unorde
 }
 
 void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo , vector<unordered_set<int>> &clusterAssignment,bool complete){
+    cout << "Algorithm : Lloyds\n";
     int maxIters = 1000;
     int iters=0;
     int changes=INT32_MAX;
     auto startCluster = chrono::high_resolution_clock::now();
     while(iters < maxIters && changes>0){
         changes=0; //reset changes
-        auto start = chrono::high_resolution_clock::now();
         for (int i=0;i<photos.size();i++){//for each photo
             //find nearest centroid
             double mindist=dist(photos[i],centroids[0]);
@@ -187,11 +187,6 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
             }
         }
         iters++;
-        cout << "loop " << iters ;
-        auto end = chrono::high_resolution_clock::now();
-        auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
-        cout << " changes " << changes ;
-        cout << " time: " << double(duration.count()/1e6) << " seconds" << endl;
     }
     auto endCluster = chrono::high_resolution_clock::now();
     auto duration = chrono::duration_cast<std::chrono::microseconds>(endCluster - startCluster);
@@ -201,6 +196,7 @@ void lloyds(const vector<vector<int>> &photos , vector<vector<double>> &centroid
 
 void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,
                 vector<unordered_set<int>> &clusterAssignment,const int K_LSH,const int L,bool complete){
+    cout << "Algorithm : Range Search LSH\n";
     auto startCluster = chrono::high_resolution_clock::now();
     //find the min and max dist between 2 centroids (used later)
     double minDist = -1.0;
@@ -232,7 +228,6 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
     int changes = INT32_MAX;
     int iters=1;
     while (iters < 3 || changes > 0){ //at least 3 iterations 
-        auto start = chrono::high_resolution_clock::now();
         changes=0; //reset changes
         //range search
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
@@ -259,8 +254,6 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
             assigned.insert(i); //mark point as assigned
             changes++; //note change
         }
-        auto end = chrono::high_resolution_clock::now();
-        auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
         iters++;
         range*=2;
         if (range > maxDist) break; //avoid range becoming too big
@@ -292,6 +285,7 @@ void lshRange(const vector<vector<int>> &photos , vector<vector<double>> &centro
 
 void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centroids , vector<int> &belongsTo,
                 vector<unordered_set<int>> &clusterAssignment,const int K_HCUBE,const int M,const int PROBES,bool complete){
+    cout << "Algorithm : Range Search HyperCube\n";
     auto startCluster = chrono::high_resolution_clock::now();
     //find the min and max dist between 2 centroids (used later)
     double minDist = -1.0;
@@ -317,7 +311,6 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
     int iters=1;
     bool last=false;
     while (iters < 3 || changes > 0){ //at least 3 iterations
-        auto start = chrono::high_resolution_clock::now();
         changes=0;
         for (int i=0 ; i<centroids.size() ; i++){ //for each cluster
             for (HCObject obj : hc.getBucket(centroids[i],PROBES,M)){ //for each object in it's bucket
@@ -336,8 +329,6 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
             assigned.insert(i); //mark as assigned
             changes++; //note change
         }
-        auto end = chrono::high_resolution_clock::now();
-        auto duration = chrono::duration_cast<std::chrono::microseconds>(end - start);
         iters++;
         range*=2;
         if (range > maxDist) break; //avoid range getting too big
