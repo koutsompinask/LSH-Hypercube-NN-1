@@ -32,8 +32,8 @@ int main(int argc,char *argv[]){
     const int M = (confMap.count("M")==1) ? confMap["M"] : M_DEF;
     const int PROBES = (confMap.count("PROBES")==1) ? confMap["PROBES"] : PROBES_DEF;
     
-    int datasize;
-    if (args.count("d")==0){
+    int datasize=0;
+    if (args.count("i")==0){
         fprintf(stdout,"Please provide name of dataset file (Give \"def\" to continue with \"input.dat\")\n");
         cin >> inputFile;
         if (inputFile=="def") inputFile = "input.dat";
@@ -43,6 +43,10 @@ int main(int argc,char *argv[]){
 
     srand(time(NULL));//seed for rand
     vector<vector<int>> photos= full ? readInput(inputFile) : readInput(inputFile,datasize);//read part of input file (to slow with whole dataset)
+    if (K < 2 || photos.size() < (size_t)K){
+        cerr << "number_of_clusters must be >= 2 and not larger than the number of images read (" << photos.size() << ")" << endl;
+        exit(-1);
+    }
     vector<vector<int>> intCentroids=init(photos,K); //init++
     vector<vector<double>> centroids(intCentroids.size()); 
     //cast centroids to double numbers

@@ -25,6 +25,7 @@ map<string, int> getClusterConf(string filename){//parse config file
 
     map<string,int> clusterConfMap;
     while (getline(file,line)){
+        if (line.find_first_not_of(" \t\r\n")==string::npos) continue; //skip blank lines
         istringstream iss(line); //create string stream
         string key;
         int value;
@@ -100,6 +101,7 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
             }
         }
         double m = *max_element(d.begin(), d.end()); //get dMax for normalisation of ps
+        if (m <= 0.0) m = 1.0; //all remaining points coincide with a centroid (avoid 0/0)
         vector<double> ps;
         // calculate p(i)
         for(int i=0; i<photos.size(); i++ ){
@@ -108,7 +110,9 @@ vector<vector<int>> init(vector<vector<int>> photos,int k){
             ps.push_back(sum);
         }
         double x = double(rand()) / RAND_MAX * ps[ps.size()-1]; //get a random number in (0,totalsums(n-t))
-        int index = bSearch(ps, 0, ps.size()-1, x); //get corresponding index with binary search (p vector is already sorted since p(r)>=p(r-1))
+        //first index with ps[index] >= x (ps is non-decreasing); safe for index 0 unlike bSearch
+        int index = lower_bound(ps.begin(), ps.end(), x) - ps.begin();
+        if (index >= (int)ps.size()) index = ps.size()-1;
         centroids.push_back(photos[index]); //add chosen centroid
         c++;
         if (c == k) break;
@@ -361,15 +365,16 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
     for (int i=0;i<photos.size();i++){
         //find second nearest
         double mindist = -1.0;
-        int secNearest ;
+        int secNearest = -1;
         for(int j=0;j<centroids.size();j++){
-            if (belongsTo[i]==j) continue;
+            if (belongsTo[i]==j || clusterAssignment[j].empty()) continue; //skip own and empty clusters
             double d = dist(photos[i],centroids[j]);
             if (mindist==-1.0 || mindist > d ){
                 mindist = d;
                 secNearest = j;
             }
         }
+        if (secNearest<0) continue; //no other non-empty cluster, silhouette contribution is 0
         //compute avgA
         double avgA = 0.0;
         for(int index : clusterAssignment[belongsTo[i]]){
@@ -385,7 +390,9 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
         }
         avgB/=clusterAssignment[secNearest].size();
 
-        double b = (avgA < avgB) ? 1 - avgA/avgB : avgB/avgA - 1;
+        double b = 0.0;
+        if (avgA < avgB) b = 1 - avgA/avgB;
+        else if (avgA > 0.0) b = avgB/avgA - 1; //avgA==avgB==0 leaves b=0
         s[belongsTo[i]] += b; //add to cluster silhouette
         sil += b; //add to total silhouette
     }
@@ -393,7 +400,7 @@ vector<double> silhouette(const vector<vector<int>> &photos, const vector<vector
     //calculating means and printing
     cout << "sillouete [" ;
     for (int i=0; i<s.size() ; i++) {
-        s[i]/=clusterAssignment[i].size();
+        if (!clusterAssignment[i].empty()) s[i]/=clusterAssignment[i].size();
         cout << s[i] << ", ";
     }
     s.push_back(sil/photos.size());
