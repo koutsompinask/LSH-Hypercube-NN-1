@@ -96,7 +96,7 @@ number_of_probes: 100                (default 2)
 
 ## Algorithms as implemented
 
-**LSH.** Each of the L hash tables has k hash functions `h(p) = floor((p.v + t) / w)` with `v` drawn from a standard normal, `t` uniform in `[0, 400]`, and `w = 4000`. They are combined as `g(p) = sum(h_i * r_i)` (unsigned wraparound). A point's id is `g mod 4090` and its bucket is `id mod tablesize`, with `tablesize = (number of points) / 128`. A query collects the points in its bucket from every table (skipping duplicates, optionally requiring equal ids), and the nearest ones by Euclidean distance are reported next to the exact brute-force result and both timings. The range search prints up to 20 bucket points within `R`.
+**LSH.** Each of the L hash tables has k hash functions `h(p) = floor((p.v + t) / w)` with `v` drawn from a standard normal, `t` uniform in `[0, 4000]`, and `w = 4000`. They are combined as `g(p) = sum(h_i * r_i)` (unsigned wraparound). A point's id is `g mod 4090` and its bucket is `id mod tablesize`, with `tablesize = (number of points) / 128`. A query collects the points in its bucket from every table (skipping duplicates, optionally requiring equal ids), and the nearest ones by Euclidean distance are reported next to the exact brute-force result and both timings. The range search prints up to 20 bucket points within `R`.
 
 **Hypercube.** `k` hash functions of the same form as above each give an integer, which is mapped to a bit by a lazily created random coin flip (one table per function). The bits form the vertex of a hypercube with `2^k` buckets. A query starts at its own vertex and then visits vertices with 1, 2, ... flipped bits, stopping after `PROBES` vertices or `M` collected points. Nearest and range results are computed from those points.
 
@@ -113,6 +113,6 @@ The output lists each cluster's size and centroid, the clustering time, and a si
 - Hash tables and the hypercube keep copies of every vector, and buckets are returned by value, so memory use and query speed are far from optimal.
 - LSH ids are taken mod 4090, which limits how selective `-id` can be.
 - In the reverse-assignment methods, points assigned by the final brute-force fallback do not update the centroids.
-- Silhouette is computed against the nearest other centroid with exact distances, which is O(n^2) per cluster pair; large inputs are slow. Use the on-stdin count to subsample.
+- Silhouette is computed against the nearest other centroid with exact distances, which is O(n^2) in the number of points; large inputs are slow. Use the on-stdin count to subsample.
 - Interactive prompts on stdin are required for any missing flag; invalid numeric flag values throw (`std::stoi`) rather than print a usage message.
 - Brute-force ground truth is computed for every query with a full priority queue, so the "real" timing is deliberately unoptimised.
