@@ -3,6 +3,8 @@
 #include <cmath>
 #include <string>
 #include <map>
+#include <cstdio>
+#include <cstdlib>
 #define DIM 784
 using namespace std;
 
@@ -58,6 +60,27 @@ double dist(const vector<double> &p,const vector<double> &q){
     return sqrt(dist);
 }
 
+//validate the 16 byte idx3-ubyte header (big endian): magic 2051, rows*cols == DIM
+static void checkHeader(FILE* file,const string &filename){
+    unsigned char h[16];
+    if (fread(h, sizeof(unsigned char), 16, file) < 16){
+        cerr << "File too short to be an MNIST idx file: " << filename << endl;
+        exit(-1);
+    }
+    unsigned long field[4];
+    for (int f=0;f<4;f++){
+        field[f]=((unsigned long)h[4*f]<<24)|((unsigned long)h[4*f+1]<<16)|((unsigned long)h[4*f+2]<<8)|(unsigned long)h[4*f+3];
+    }
+    if (field[0]!=2051UL){
+        cerr << "Bad magic number in " << filename << " (expected 2051 for idx3-ubyte)" << endl;
+        exit(-1);
+    }
+    if (field[2]*field[3]!=(unsigned long)DIM){
+        cerr << "Unexpected image dimensions in " << filename << " (expected " << DIM << " pixels per image)" << endl;
+        exit(-1);
+    }
+}
+
 vector<vector<int>> readInput(string filename,int limit=0){
     FILE* file = fopen(filename.c_str(), "rb"); // Open the file in binary mode
     if (!file) {
@@ -69,8 +92,8 @@ vector<vector<int>> readInput(string filename,int limit=0){
     unsigned char byte[DIM];
     int i=0,j=0;
     bool clear=true;
-    int x=fread(&byte, sizeof(unsigned char), 16, file);
-    if (x<16) exit(-1);//error
+    checkHeader(file,filename);
+    int x;
     while (!feof(file)) {
         //read photo
         x=fread(&byte, sizeof(unsigned char), DIM, file);
@@ -101,9 +124,9 @@ vector<vector<int>> readQuery(string filename,int limit){
     vector<vector<int>> bytes;
     unsigned char byte[DIM];
     bool clear=true;
-    int x=fread(&byte, sizeof(unsigned char), 16, file);
+    checkHeader(file,filename);
+    int x;
     int i=0;
-    if (x<16) exit(-1);//error
     while (!feof(file) && i<limit) {
         //read photo
         x=fread(&byte, sizeof(unsigned char), DIM, file);
