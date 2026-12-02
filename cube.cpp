@@ -37,6 +37,10 @@ int main(int argc, char* argv[]){
     }
     
     //init cube
+    if (D < 1 || D > 30){
+        cerr << "hypercube dimension must be between 1 and 30" << endl;
+        exit(-1);
+    }
     HyperCube hc(D);
     vector<vector<int>> photos=readInput(inputFile);  
     

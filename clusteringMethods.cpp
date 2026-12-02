@@ -304,6 +304,10 @@ void cubeRange(const vector<vector<int>> &photos , vector<vector<double>> &centr
     
     double range = minDist/2;
     //init and populate hypercube
+    if (K_HCUBE < 1 || K_HCUBE > 30){
+        cerr << "hypercube dimension must be between 1 and 30" << endl;
+        exit(-1);
+    }
     HyperCube hc(K_HCUBE);
     for (int i=0;i<photos.size();i++){
         hc.place(photos[i],i);
