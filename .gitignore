@@ -10,3 +10,16 @@ lsh.o
 clustering.o
 clustering
 test.cpp
+
+# MNIST data (download separately, see README)
+input.dat
+query.dat
+*.dat
+
+# build artifacts
+*.o
+lsh
+cube
+cluster
+clustering
+.vscode/
